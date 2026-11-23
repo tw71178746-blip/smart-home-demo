@@ -188,6 +188,45 @@
       margin-top: 28px;
     }
 
+    /* 일반 제어 버튼 스타일 */
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      margin: 5px 5px 5px 0;
+      transition: background-color 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    button:disabled,
+    button:disabled:hover {
+      background: #2563eb;
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button.stop {
+      background: #dc2626;
+    }
+
+    button.stop:hover {
+      background: #b91c1c;
+    }
+
+    button.stop:disabled,
+    button.stop:disabled:hover {
+      background: #dc2626;
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
     .auto-control-description {
       line-height: 1.5;
       margin: 0 0 16px;
@@ -397,9 +436,9 @@
     }
 
     .window-group-summary.summary-open {
-      background: #e5f4ea;
-      border-color: #b7dfc4;
-      color: #166534;
+      background: #ecfaf1;
+      border-color: #bce6ca;
+      color: #187544;
     }
 
     .window-group-summary.summary-closed {
@@ -532,13 +571,58 @@
     #tempCard > :not(.temp-haze),
     #humidityCard > *,
     #rainCard > *,
-    #pm25Card > *,
+    #pm25Card > :not(.pm-organic-field),
     #autoControlCard > *,
     .window-sub-card > *,
     #fanCard > *,
     #humidifierCard > :not(.humid-bubbles) {
       position: relative;
       z-index: 3;
+    }
+
+    /* 센서 카드 전용 SVG 배경 및 2안 통일 반원 게이지 레이어 */
+    .card-bg-layer {
+      position: absolute !important;
+      inset: 0;
+      z-index: 1 !important;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .card-gauge-layer {
+      position: absolute !important;
+      right: 6px;
+      bottom: 4px;
+      width: 96px;
+      height: 82px;
+      z-index: 2 !important;
+      pointer-events: none;
+    }
+
+    .bg-svg,
+    .gauge-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 2안 공통 반원 게이지 호흡·회전 애니메이션 */
+    .gauge-pulse-dot {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gaugeBreath 3.6s ease-in-out infinite;
+    }
+
+    .gauge-ring-glow {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gaugeRingBreath 4.8s ease-in-out infinite;
+    }
+
+    .gauge-sun-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gaugeSunSpin 22s linear infinite;
     }
 
     #tempCard::before,
@@ -714,7 +798,7 @@
 
     /* ================= 습도 카드 (#humidityCard) ================= */
 
-    /* 습도 - 건조 (40% 미만): 모래 베이지 + 모래언덕·건조 바람결 */
+    /* 습도 - 건조 (40% 미만): 변형 A (느린 유선형 바람 + 깊은 원근 덤불 2개) */
     #humidityCard.hum-dry {
       border-color: #e4c898;
       background: linear-gradient(145deg, #fdf5e4 0%, #f6e4c1 58%, #faeed7 100%);
@@ -725,58 +809,44 @@
     #humidityCard.hum-dry .value { color: #563912; }
     #humidityCard.hum-dry .unit { color: #856130; }
 
-    #humidityCard.hum-dry::before {
-      z-index: 1;
-      inset: 0;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 110' preserveAspectRatio='none'%3E%3Cpath d='M0 86 Q 70 62 145 84 T 260 76 L 260 110 L 0 110 Z' fill='%23dfba7c' opacity='0.34'/%3E%3Cpath d='M0 96 Q 90 78 180 96 T 260 90 L 260 110 L 0 110 Z' fill='%23d1a45c' opacity='0.28'/%3E%3C/svg%3E") bottom center / 100% 72% no-repeat;
-    }
-
+    #humidityCard.hum-dry::before,
     #humidityCard.hum-dry::after {
-      z-index: 2;
-      top: 0;
-      left: 0;
-      width: calc(100% + 220px);
-      height: 100%;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='100' viewBox='0 0 220 100'%3E%3Cg fill='none' stroke='%23c49245' stroke-linecap='round'%3E%3Cpath d='M12 28 Q 48 22 82 28' stroke-width='1.5' opacity='0.32'/%3E%3Cpath d='M118 46 Q 160 39 204 46' stroke-width='1.6' opacity='0.3'/%3E%3Cpath d='M42 66 Q 84 60 124 66' stroke-width='1.4' opacity='0.26'/%3E%3C/g%3E%3Cg fill='%23c49245' opacity='0.3'%3E%3Ccircle cx='96' cy='26' r='1.5'/%3E%3Ccircle cx='164' cy='62' r='1.4'/%3E%3Ccircle cx='28' cy='52' r='1.3'/%3E%3C/g%3E%3C/svg%3E");
-      background-repeat: repeat-x;
-      background-size: 220px 100%;
-      animation: dryWindDrift 11s linear infinite;
+      content: none;
     }
 
-    /* 습도 - 적정 (40~65%): 아침 이슬 & 살랑이는 잎사귀 */
+    .dry-stream-1 { stroke-dasharray: 76 190; animation: dryStreamFlow 6.4s linear infinite; }
+    .dry-stream-2 { stroke-dasharray: 64 196; animation: dryStreamFlow 7.6s linear -2.6s infinite; }
+    .dry-stream-3 { stroke-dasharray: 52 210; animation: dryStreamFlow 8.4s linear -4.9s infinite; }
+
+    .tumble-move-front { animation: tumbleRollFront 11.4s linear infinite; }
+    .tumble-bounce-front { animation: tumbleTerrainFront 11.4s ease-in-out infinite; }
+    .tumble-spin-front { transform-box: fill-box; transform-origin: center; animation: tumbleSpin 3.9s linear infinite; }
+    .tumble-shadow-front { transform-box: fill-box; transform-origin: center; animation: tumbleShadowFront 11.4s ease-in-out infinite; }
+
+    .tumble-move-back { animation: tumbleRollBack 16.8s linear -6.2s infinite; }
+    .tumble-bounce-back { animation: tumbleTerrainBack 16.8s ease-in-out -6.2s infinite; }
+    .tumble-spin-back { transform-box: fill-box; transform-origin: center; animation: tumbleSpin 5.6s linear infinite; }
+    .tumble-shadow-back { transform-box: fill-box; transform-origin: center; animation: tumbleShadowBack 16.8s ease-in-out -6.2s infinite; }
+
+    /* 습도 - 적정 (40~65%): 2안(수분 밸런스 게이지) + 4안(보송한 코튼 브리즈) 통합 */
     #humidityCard.hum-comfort {
-      border-color: #9edbd2;
-      background:
-        radial-gradient(circle at 86% 18%, rgba(255, 255, 255, 0.78) 0%, transparent 48%),
-        linear-gradient(140deg, #e1f8f4 0%, #c9f1ea 55%, #e8fbf8 100%);
+      border-color: #93d5de;
+      background: linear-gradient(145deg, #e2f8fa 0%, #c9eff4 56%, #ecfafc 100%);
     }
 
     #humidityCard.hum-comfort h3,
-    #humidityCard.hum-comfort .sensor-state { color: #195d57; }
-    #humidityCard.hum-comfort .value { color: #0e3f3b; }
-    #humidityCard.hum-comfort .unit { color: #276e67; }
+    #humidityCard.hum-comfort .sensor-state { color: #195d69; }
+    #humidityCard.hum-comfort .value { color: #0c3d47; }
+    #humidityCard.hum-comfort .unit { color: #28707d; }
 
-    #humidityCard.hum-comfort::before {
-      z-index: 1;
-      right: -10px;
-      bottom: -12px;
-      width: 150px;
-      height: 112px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cpath d='M156 116 C 148 56, 108 26, 40 24 C 54 78, 92 112, 156 116 Z' fill='%233eb59b' opacity='0.24'/%3E%3Cpath d='M154 114 C 122 86, 86 60, 48 32' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='0.65'/%3E%3Cpath d='M116 86 C 110 68, 100 54, 86 44' fill='none' stroke='%23ffffff' stroke-width='1.3' stroke-linecap='round' opacity='0.48'/%3E%3Cpath d='M94 68 C 78 66, 66 60, 56 50' fill='none' stroke='%23ffffff' stroke-width='1.2' stroke-linecap='round' opacity='0.42'/%3E%3Cpath d='M156 118 C 124 94, 82 90, 26 106 C 64 122, 114 124, 156 118 Z' fill='%232c9e88' opacity='0.18'/%3E%3C/svg%3E") right bottom / contain no-repeat;
-      transform-origin: 92% 94%;
-      animation: leafSway 6.2s ease-in-out infinite;
-    }
-
+    #humidityCard.hum-comfort::before,
     #humidityCard.hum-comfort::after {
-      z-index: 2;
-      right: 8px;
-      bottom: 6px;
-      width: 116px;
-      height: 98px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 100'%3E%3Cg%3E%3Ccircle cx='88' cy='34' r='11' fill='%23ffffff' fill-opacity='0.52' stroke='%23ffffff' stroke-opacity='0.85' stroke-width='1.3'/%3E%3Ccircle cx='84' cy='30' r='3.2' fill='%23ffffff' opacity='0.95'/%3E%3Ccircle cx='60' cy='58' r='8.5' fill='%23ffffff' fill-opacity='0.48' stroke='%23ffffff' stroke-opacity='0.82' stroke-width='1.2'/%3E%3Ccircle cx='57' cy='55' r='2.4' fill='%23ffffff' opacity='0.95'/%3E%3Ccircle cx='96' cy='68' r='6.5' fill='%23ffffff' fill-opacity='0.44' stroke='%23ffffff' stroke-opacity='0.78' stroke-width='1.1'/%3E%3Ccircle cx='94' cy='66' r='1.9' fill='%23ffffff' opacity='0.92'/%3E%3Ccircle cx='34' cy='76' r='5.2' fill='%23ffffff' fill-opacity='0.44' stroke='%23ffffff' stroke-opacity='0.76' stroke-width='1'/%3E%3Ccircle cx='32' cy='74' r='1.5' fill='%23ffffff' opacity='0.9'/%3E%3Cpath d='M74 18 L76 23 L81 25 L76 27 L74 32 L72 27 L67 25 L72 23 Z' fill='%23ffffff' opacity='0.78'/%3E%3Cpath d='M44 40 L45.3 43.2 L48.5 44.5 L45.3 45.8 L44 49 L42.7 45.8 L39.5 44.5 L42.7 43.2 Z' fill='%23ffffff' opacity='0.65'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-      filter: drop-shadow(0 2px 6px rgba(32, 148, 134, 0.22));
-      animation: dewFloatShimmer 4.6s ease-in-out infinite;
+      content: none;
     }
+
+    .linen-fold-1 { animation: linenSway 7.5s ease-in-out infinite; will-change: transform; }
+    .linen-fold-2 { animation: linenSway 9.2s ease-in-out -3.4s infinite; will-change: transform; }
+    .linen-mote { animation: moteFloat 6.5s ease-in-out infinite; }
 
     /* 습도 - 습함 (65% 초과): 짙은 안개 블루 + 안개층·물방울 + 흰 글자 */
     #humidityCard.hum-humid {
@@ -837,14 +907,7 @@
     }
 
     #rainCard.rain-clear::after {
-      z-index: 2;
-      top: 10px;
-      right: 16px;
-      width: 76px;
-      height: 76px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%23ffd95e' opacity='0.24'/%3E%3Ccircle cx='50' cy='50' r='31' fill='%23ffcf40' opacity='0.36'/%3E%3Cg stroke='%23ffba26' stroke-width='4.2' stroke-linecap='round' opacity='0.9'%3E%3Cline x1='50' y1='8' x2='50' y2='18'/%3E%3Cline x1='50' y1='82' x2='50' y2='92'/%3E%3Cline x1='8' y1='50' x2='18' y2='50'/%3E%3Cline x1='82' y1='50' x2='92' y2='50'/%3E%3Cline x1='20.3' y1='20.3' x2='27.4' y2='27.4'/%3E%3Cline x1='79.7' y1='20.3' x2='72.6' y2='27.4'/%3E%3Cline x1='20.3' y1='79.7' x2='27.4' y2='72.6'/%3E%3Cline x1='79.7' y1='79.7' x2='72.6' y2='72.6'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='21' fill='%23ffc933'/%3E%3Ccircle cx='46' cy='46' r='16' fill='%23ffe680' opacity='0.88'/%3E%3C/svg%3E") center / contain no-repeat;
-      filter: drop-shadow(0 0 12px rgba(255, 200, 55, 0.55));
-      animation: sunSpin 26s linear infinite;
+      content: none;
     }
 
     /* 비 감지 (rain-detected) */
@@ -908,16 +971,10 @@
     }
 
     #pm25Card.pm-good::after {
-      z-index: 2;
-      top: 10px;
-      right: 16px;
-      width: 112px;
-      height: 88px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 96'%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M86 14 L89 23 L98 26 L89 29 L86 38 L83 29 L74 26 L83 23 Z' opacity='0.9'/%3E%3Cpath d='M48 34 L50 40 L56 42 L50 44 L48 50 L46 44 L40 42 L46 40 Z' opacity='0.72'/%3E%3Cpath d='M98 58 L99.6 62.4 L104 64 L99.6 65.6 L98 70 L96.4 65.6 L92 64 L96.4 62.4 Z' opacity='0.78'/%3E%3Ccircle cx='68' cy='62' r='2.2' opacity='0.65'/%3E%3Ccircle cx='28' cy='22' r='1.8' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-      animation: pmSparkle 3.8s ease-in-out infinite;
+      content: none;
     }
 
-    /* 미세먼지 - 보통 (16~35): 차분한 연그린 + 공기 물결 + 희소한 입자 */
+    /* 미세먼지 - 보통 (16~35): 차분한 연그린 + 공기 물결 + 7개 자유 부유 입자 */
     #pm25Card.pm-moderate {
       border-color: #b1d9b7;
       background:
@@ -944,15 +1001,10 @@
     }
 
     #pm25Card.pm-moderate::after {
-      z-index: 2;
-      inset: -120px -20px -20px -120px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='%23599c68'%3E%3Ccircle cx='24' cy='26' r='2.1' opacity='0.34'/%3E%3Ccircle cx='88' cy='40' r='1.7' opacity='0.28'/%3E%3Ccircle cx='52' cy='82' r='2.2' opacity='0.3'/%3E%3Ccircle cx='104' cy='96' r='1.6' opacity='0.26'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 120px 120px;
-      background-repeat: repeat;
-      animation: pmDustDriftSlow 18s linear infinite;
+      content: none;
     }
 
-    /* 미세먼지 - 나쁨 (36~75): 뿌연 황토·앰버 스모그 띠 + 사선 부유 먼지 */
+    /* 미세먼지 - 나쁨 (36~75): 뿌연 황토·앰버 스모그 띠 + 13개 자유 부유 입자 */
     #pm25Card.pm-bad {
       border-color: #e4b572;
       background:
@@ -980,15 +1032,10 @@
     }
 
     #pm25Card.pm-bad::after {
-      z-index: 2;
-      inset: -110px -20px -20px -110px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='%23995b14'%3E%3Ccircle cx='18' cy='20' r='2.3' opacity='0.44'/%3E%3Ccircle cx='58' cy='14' r='1.7' opacity='0.36'/%3E%3Ccircle cx='92' cy='34' r='2.6' opacity='0.42'/%3E%3Ccircle cx='34' cy='58' r='2.0' opacity='0.4'/%3E%3Ccircle cx='76' cy='68' r='2.4' opacity='0.44'/%3E%3Ccircle cx='14' cy='92' r='1.8' opacity='0.36'/%3E%3Ccircle cx='56' cy='96' r='2.2' opacity='0.38'/%3E%3Ccircle cx='98' cy='86' r='1.6' opacity='0.34'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 110px 110px;
-      background-repeat: repeat;
-      animation: pmDustDriftFast 11s linear infinite;
+      content: none;
     }
 
-    /* 미세먼지 - 매우 나쁨 (76+): 3안(짙은 암갈색 스모그) + 고밀도 먼지 + 흰 글자 */
+    /* 미세먼지 - 매우 나쁨 (76+): 짙은 암갈색 스모그 + 20개 자유 부유 입자 + 흰 글자 */
     #pm25Card.pm-very-bad {
       border-color: #6b4e31;
       background:
@@ -1016,12 +1063,23 @@
     }
 
     #pm25Card.pm-very-bad::after {
+      content: none;
+    }
+
+    /* 미세먼지 개별 입자 자유 부유 레이어 (타일 반복 제거) */
+    .pm-organic-field {
+      position: absolute;
+      inset: 0;
       z-index: 2;
-      inset: -110px -20px -20px -110px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110' viewBox='0 0 110 110'%3E%3Cg fill='%23f4d3a1'%3E%3Ccircle cx='14' cy='16' r='2.4' opacity='0.52'/%3E%3Ccircle cx='44' cy='10' r='1.7' opacity='0.42'/%3E%3Ccircle cx='78' cy='22' r='2.7' opacity='0.5'/%3E%3Ccircle cx='102' cy='14' r='1.6' opacity='0.4'/%3E%3Ccircle cx='28' cy='46' r='2.2' opacity='0.48'/%3E%3Ccircle cx='62' cy='42' r='1.8' opacity='0.44'/%3E%3Ccircle cx='92' cy='58' r='2.5' opacity='0.5'/%3E%3Ccircle cx='16' cy='78' r='2.0' opacity='0.46'/%3E%3Ccircle cx='48' cy='76' r='2.6' opacity='0.52'/%3E%3Ccircle cx='80' cy='88' r='1.9' opacity='0.44'/%3E%3Ccircle cx='34' cy='102' r='1.7' opacity='0.4'/%3E%3Ccircle cx='100' cy='98' r='2.3' opacity='0.46'/%3E%3C/g%3E%3C/svg%3E");
-      background-size: 110px 110px;
-      background-repeat: repeat;
-      animation: pmDustDriftFast 8.5s linear infinite;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pm-mote {
+      position: absolute;
+      border-radius: 50%;
+      will-change: transform, opacity;
+      pointer-events: none;
     }
 
     /* ================= 전체 자동설정 카드 (#autoControlCard) ================= */
@@ -1030,7 +1088,6 @@
     #autoControlCard.auto-master-on {
       border-color: #5b6776;
       background:
-        /* 미세한 수평 브러시드 헤어라인(쇠 연마 결) */
         repeating-linear-gradient(
           180deg,
           rgba(255, 255, 255, 0.065) 0px,
@@ -1040,7 +1097,6 @@
           transparent 2px,
           transparent 4px
         ),
-        /* 쇠 특유의 명암이 교차하는 다중 메탈릭 광택 그라데이션 */
         linear-gradient(
           122deg,
           #2a323c 0%,
@@ -1091,7 +1147,6 @@
         inset 0 1px 1px rgba(255, 255, 255, 0.28);
     }
 
-    /* 강철 표면을 대각선으로 가로지르는 선명한 은빛 광택 스윕 */
     #autoControlCard.auto-master-on::before {
       z-index: 1;
       top: 0;
@@ -1109,7 +1164,6 @@
       animation: autoMetalSheen 6.2s ease-in-out infinite;
     }
 
-    /* 메탈릭 광택과 리벳이 살아있는 회전 강철 기어 */
     #autoControlCard.auto-master-on::after {
       z-index: 2;
       top: -18px;
@@ -1162,14 +1216,16 @@
 
     /* ================= 창문 서브 카드 (.window-sub-card) ================= */
 
-    /* 창문 열림: 바깥 날씨 없이 깔끔한 연초록 환기 배경 + 양쪽 활짝 열린 여닫이 창문 */
+    /* 창문 열림: 바깥 날씨 없이 화사하고 밝은 연초록 환기 배경 + 양쪽 활짝 열린 여닫이 창문 */
     .window-sub-card.device-on {
-      border-color: #96d1ac;
-      background: linear-gradient(135deg, #eaf9f0 0%, #d8f2e3 58%, #ecf9f2 100%);
+      border-color: #a4e0bc;
+      background:
+        radial-gradient(circle at 86% 28%, rgba(255, 255, 255, 0.86) 0%, transparent 54%),
+        linear-gradient(135deg, #f3fef7 0%, #e1fae9 56%, #f0fef5 100%);
     }
 
-    .window-sub-card.device-on h4 { color: #1d573b; }
-    .window-sub-card.device-on .value { color: #103b26; }
+    .window-sub-card.device-on h4 { color: #206b47; }
+    .window-sub-card.device-on .value { color: #12472d; }
 
     .window-sub-card.device-on::before {
       z-index: 1;
@@ -1177,20 +1233,19 @@
       left: 0;
       width: calc(100% + 240px);
       height: 100%;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='140' viewBox='0 0 240 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M0 34 Q 60 18 120 34 T 240 34' stroke-width='2.6' opacity='0.72'/%3E%3Cpath d='M0 70 Q 60 54 120 70 T 240 70' stroke-width='2.1' opacity='0.54'/%3E%3Cpath d='M0 106 Q 60 92 120 106 T 240 106' stroke-width='1.7' opacity='0.44'/%3E%3C/g%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='140' viewBox='0 0 240 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M0 34 Q 60 18 120 34 T 240 34' stroke-width='2.6' opacity='0.84'/%3E%3Cpath d='M0 70 Q 60 54 120 70 T 240 70' stroke-width='2.1' opacity='0.66'/%3E%3Cpath d='M0 106 Q 60 92 120 106 T 240 106' stroke-width='1.7' opacity='0.54'/%3E%3C/g%3E%3C/svg%3E");
       background-repeat: repeat-x;
       background-size: 240px 100%;
       animation: windowBreezeFlow 9.5s linear infinite;
     }
 
-    /* 양쪽으로 활짝 열린 3D 여닫이 창문 + 중앙 환기 바람 화살표 */
     .window-sub-card.device-on::after {
       z-index: 2;
       top: 8px;
       right: 10px;
       width: 82px;
       height: 64px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cdefs%3E%3ClinearGradient id='openAir' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.64'/%3E%3Cstop offset='100%25' stop-color='%23d4f2e1' stop-opacity='0.28'/%3E%3C/linearGradient%3E%3ClinearGradient id='paneOn' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.82'/%3E%3Cstop offset='100%25' stop-color='%23c5ebd6' stop-opacity='0.52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='40' y='16' width='80' height='78' rx='2' fill='url(%23openAir)' stroke='%23238255' stroke-width='2.6'/%3E%3Cpolygon points='40,16 10,7 10,103 40,94' fill='url(%23paneOn)' stroke='%23238255' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cline x1='10' y1='55' x2='40' y2='55' stroke='%23238255' stroke-width='1.8' opacity='0.85'/%3E%3Cline x1='18' y1='25' x2='32' y2='35' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' opacity='0.9'/%3E%3Cline x1='18' y1='68' x2='32' y2='78' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='0.78'/%3E%3Cline x1='16' y1='48' x2='16' y2='62' stroke='%23175c3c' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpolygon points='120,16 150,7 150,103 120,94' fill='url(%23paneOn)' stroke='%23238255' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cline x1='120' y1='55' x2='150' y2='55' stroke='%23238255' stroke-width='1.8' opacity='0.85'/%3E%3Cline x1='128' y1='34' x2='142' y2='24' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' opacity='0.9'/%3E%3Cline x1='128' y1='77' x2='142' y2='67' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='0.78'/%3E%3Cline x1='144' y1='48' x2='144' y2='62' stroke='%23175c3c' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M48 41 Q 68 31 88 41 T 111 38' fill='none' stroke='%23238c5b' stroke-width='2.1' stroke-linecap='round' opacity='0.66'/%3E%3Cpath d='M106 34.5 L 112 38 L 106.5 42' fill='none' stroke='%23238c5b' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.66'/%3E%3Cpath d='M45 58 Q 68 47 91 58 T 114 55' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' opacity='0.92'/%3E%3Cpath d='M45 58 Q 68 47 91 58 T 114 55' fill='none' stroke='%231d7a4f' stroke-width='2.2' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M108.5 51 L 115 55 L 109 59.5' fill='none' stroke='%231d7a4f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.8'/%3E%3Cpath d='M50 75 Q 70 66 91 75 T 110 73' fill='none' stroke='%23238c5b' stroke-width='1.9' stroke-linecap='round' opacity='0.54'/%3E%3Cpath d='M105.5 70 L 111 73 L 106 76.5' fill='none' stroke='%23238c5b' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' opacity='0.54'/%3E%3Crect x='30' y='94' width='100' height='9' rx='3' fill='%23eefbf4' stroke='%23238255' stroke-width='2.3'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 120'%3E%3Cdefs%3E%3ClinearGradient id='openAir' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.78'/%3E%3Cstop offset='100%25' stop-color='%23def9ea' stop-opacity='0.34'/%3E%3C/linearGradient%3E%3ClinearGradient id='paneOn' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffffff' stop-opacity='0.9'/%3E%3Cstop offset='100%25' stop-color='%23d4f5e2' stop-opacity='0.56'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='40' y='16' width='80' height='78' rx='2' fill='url(%23openAir)' stroke='%232fa16b' stroke-width='2.6'/%3E%3Cpolygon points='40,16 10,7 10,103 40,94' fill='url(%23paneOn)' stroke='%232fa16b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cline x1='10' y1='55' x2='40' y2='55' stroke='%232fa16b' stroke-width='1.8' opacity='0.85'/%3E%3Cline x1='18' y1='25' x2='32' y2='35' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' opacity='0.95'/%3E%3Cline x1='18' y1='68' x2='32' y2='78' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='0.84'/%3E%3Cline x1='16' y1='48' x2='16' y2='62' stroke='%23227a50' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpolygon points='120,16 150,7 150,103 120,94' fill='url(%23paneOn)' stroke='%232fa16b' stroke-width='2.4' stroke-linejoin='round'/%3E%3Cline x1='120' y1='55' x2='150' y2='55' stroke='%232fa16b' stroke-width='1.8' opacity='0.85'/%3E%3Cline x1='128' y1='34' x2='142' y2='24' stroke='%23ffffff' stroke-width='2.1' stroke-linecap='round' opacity='0.95'/%3E%3Cline x1='128' y1='77' x2='142' y2='67' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='0.84'/%3E%3Cline x1='144' y1='48' x2='144' y2='62' stroke='%23227a50' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M48 41 Q 68 31 88 41 T 111 38' fill='none' stroke='%2338ab74' stroke-width='2.1' stroke-linecap='round' opacity='0.66'/%3E%3Cpath d='M106 34.5 L 112 38 L 106.5 42' fill='none' stroke='%2338ab74' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' opacity='0.66'/%3E%3Cpath d='M45 58 Q 68 47 91 58 T 114 55' fill='none' stroke='%23ffffff' stroke-width='4.2' stroke-linecap='round' opacity='0.94'/%3E%3Cpath d='M45 58 Q 68 47 91 58 T 114 55' fill='none' stroke='%23289662' stroke-width='2.2' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M108.5 51 L 115 55 L 109 59.5' fill='none' stroke='%23289662' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' opacity='0.8'/%3E%3Cpath d='M50 75 Q 70 66 91 75 T 110 73' fill='none' stroke='%2338ab74' stroke-width='1.9' stroke-linecap='round' opacity='0.54'/%3E%3Cpath d='M105.5 70 L 111 73 L 106 76.5' fill='none' stroke='%2338ab74' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round' opacity='0.54'/%3E%3Crect x='30' y='94' width='100' height='9' rx='3' fill='%23f5fef9' stroke='%232fa16b' stroke-width='2.3'/%3E%3C/svg%3E");
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
@@ -1225,16 +1280,16 @@
 
     /* ================= 선풍기 카드 (#fanCard) ================= */
 
-    /* 선풍기 켜짐: 회전 3엽 프로펠러 + 빠른 바람결 */
+    /* 선풍기 켜짐: 쿨 라벤더-인디고 파스텔(추천 1안) + 회전 3엽 프로펠러 + 빠른 바람결 */
     #fanCard.device-on {
-      border-color: #8fd2aa;
+      border-color: #b7b5ec;
       background:
-        radial-gradient(circle at 86% 36%, rgba(255, 255, 255, 0.76) 0%, transparent 50%),
-        linear-gradient(135deg, #e7f8ef 0%, #d1f0e2 56%, #e4f7f2 100%);
+        radial-gradient(circle at 86% 34%, rgba(255, 255, 255, 0.78) 0%, transparent 50%),
+        linear-gradient(135deg, #f1f0ff 0%, #e1e0fc 56%, #ececff 100%);
     }
 
-    #fanCard.device-on h3 { color: #1b593c; }
-    #fanCard.device-on .value { color: #0f3d28; }
+    #fanCard.device-on h3 { color: #3d3880; }
+    #fanCard.device-on .value { color: #241f5c; }
 
     #fanCard.device-on::before {
       z-index: 1;
@@ -1242,7 +1297,7 @@
       left: 0;
       width: calc(100% + 220px);
       height: 100%;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140' viewBox='0 0 220 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M12 34 L 94 34' stroke-width='2.4' opacity='0.7'/%3E%3Cpath d='M124 56 L 208 56' stroke-width='2.0' opacity='0.55'/%3E%3Cpath d='M28 84 L 132 84' stroke-width='2.2' opacity='0.6'/%3E%3Cpath d='M90 110 L 188 110' stroke-width='1.8' opacity='0.46'/%3E%3C/g%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='140' viewBox='0 0 220 140'%3E%3Cg fill='none' stroke='%23ffffff' stroke-linecap='round'%3E%3Cpath d='M12 34 L 94 34' stroke-width='2.4' opacity='0.78'/%3E%3Cpath d='M124 56 L 208 56' stroke-width='2.0' opacity='0.64'/%3E%3Cpath d='M28 84 L 132 84' stroke-width='2.2' opacity='0.68'/%3E%3Cpath d='M90 110 L 188 110' stroke-width='1.8' opacity='0.54'/%3E%3C/g%3E%3C/svg%3E");
       background-repeat: repeat-x;
       background-size: 220px 100%;
       animation: fanWindFlow 3.2s linear infinite;
@@ -1254,7 +1309,7 @@
       right: 16px;
       width: 92px;
       height: 92px;
-      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23229b59' stroke-width='1.8' stroke-dasharray='8 6' opacity='0.26'/%3E%3Cg fill='%23229b59' opacity='0.26'%3E%3Cpath d='M50 50 C 44 28, 32 10, 50 8 C 68 10, 58 30, 50 50 Z'/%3E%3Cpath d='M50 50 C 44 28, 32 10, 50 8 C 68 10, 58 30, 50 50 Z' transform='rotate(120 50 50)'/%3E%3Cpath d='M50 50 C 44 28, 32 10, 50 8 C 68 10, 58 30, 50 50 Z' transform='rotate(240 50 50)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='9' fill='%23ffffff' stroke='%23229b59' stroke-width='2.4' stroke-opacity='0.42'/%3E%3C/svg%3E") center / contain no-repeat;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='none' stroke='%23635fd6' stroke-width='1.8' stroke-dasharray='8 6' opacity='0.28'/%3E%3Cg fill='%23635fd6' opacity='0.26'%3E%3Cpath d='M50 50 C 44 28, 32 10, 50 8 C 68 10, 58 30, 50 50 Z'/%3E%3Cpath d='M50 50 C 44 28, 32 10, 50 8 C 68 10, 58 30, 50 50 Z' transform='rotate(120 50 50)'/%3E%3Cpath d='M50 50 C 44 28, 32 10, 50 8 C 68 10, 58 30, 50 50 Z' transform='rotate(240 50 50)'/%3E%3C/g%3E%3Ccircle cx='50' cy='50' r='9' fill='%23ffffff' stroke='%23635fd6' stroke-width='2.4' stroke-opacity='0.44'/%3E%3C/svg%3E") center / contain no-repeat;
       transform-origin: center;
       animation: fanBladeSpin 1.4s linear infinite;
     }
@@ -1457,6 +1512,95 @@
       to   { transform: translate3d(0, 0, 0); }
     }
 
+    @keyframes gaugeBreath {
+      0%, 100% { transform: scale(0.92); opacity: 0.84; }
+      50%      { transform: scale(1.16); opacity: 1; }
+    }
+
+    @keyframes gaugeRingBreath {
+      0%, 100% { opacity: 0.32; }
+      50%      { opacity: 0.68; }
+    }
+
+    @keyframes gaugeSunSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes dryStreamFlow {
+      0%   { stroke-dashoffset: 266; opacity: 0; }
+      14%  { opacity: 0.65; }
+      72%  { opacity: 0.52; }
+      100% { stroke-dashoffset: -48; opacity: 0; }
+    }
+
+    @keyframes tumbleRollFront {
+      0%   { transform: translateX(-34px); opacity: 0; }
+      8%   { opacity: 0.42; }
+      28%  { opacity: 0.48; }
+      46%  { opacity: 0.78; }
+      86%  { opacity: 0.76; }
+      96%  { opacity: 0; }
+      100% { transform: translateX(292px); opacity: 0; }
+    }
+
+    @keyframes tumbleTerrainFront {
+      0%   { transform: translateY(3px); }
+      16%  { transform: translateY(1px); }
+      26%  { transform: translateY(-2.5px); }
+      35%  { transform: translateY(2px); }
+      52%  { transform: translateY(4px); }
+      61%  { transform: translateY(-4.5px); }
+      70%  { transform: translateY(2.5px); }
+      84%  { transform: translateY(0px); }
+      100% { transform: translateY(2px); }
+    }
+
+    @keyframes tumbleShadowFront {
+      0%, 16%, 35%, 52%, 70%, 84%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.28; }
+      26% { transform: scaleX(0.86) scaleY(0.84); opacity: 0.19; }
+      61% { transform: scaleX(0.76) scaleY(0.76); opacity: 0.14; }
+    }
+
+    @keyframes tumbleRollBack {
+      0%   { transform: translateX(-28px); opacity: 0; }
+      12%  { opacity: 0.34; }
+      45%  { opacity: 0.44; }
+      86%  { opacity: 0.40; }
+      96%  { opacity: 0; }
+      100% { transform: translateX(286px); opacity: 0; }
+    }
+
+    @keyframes tumbleTerrainBack {
+      0%   { transform: translateY(2px); }
+      24%  { transform: translateY(-1px); }
+      42%  { transform: translateY(2.5px); }
+      56%  { transform: translateY(-3px); }
+      68%  { transform: translateY(1.5px); }
+      86%  { transform: translateY(-0.5px); }
+      100% { transform: translateY(2px); }
+    }
+
+    @keyframes tumbleShadowBack {
+      0%, 42%, 68%, 100% { transform: scaleX(1); opacity: 0.18; }
+      56% { transform: scaleX(0.8); opacity: 0.11; }
+    }
+
+    @keyframes tumbleSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes linenSway {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50%      { transform: translate3d(8px, -3px, 0); }
+    }
+
+    @keyframes moteFloat {
+      0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.45; }
+      50%      { transform: translate3d(6px, -5px, 0); opacity: 0.88; }
+    }
+
     @keyframes leafSway {
       0%, 100% { transform: rotate(0deg); }
       50%      { transform: rotate(-3.5deg); }
@@ -1517,14 +1661,38 @@
       to   { transform: translate3d(-320px, 0, 0); }
     }
 
-    @keyframes pmDustDriftSlow {
-      from { transform: translate3d(0, 0, 0); }
-      to   { transform: translate3d(120px, 120px, 0); }
+    /* 미세먼지 개별 입자 4가지 비반복 자유 부유 궤적 */
+    @keyframes moteDriftRightWave {
+      0%   { transform: translate3d(-24px, 2px, 0) scale(0.94); opacity: 0; }
+      8%   { opacity: var(--mote-op, 0.52); }
+      48%  { transform: translate3d(12px, -11px, 0) scale(1.05); }
+      92%  { opacity: var(--mote-op, 0.52); }
+      100% { transform: translate3d(44px, 8px, 0) scale(0.92); opacity: 0; }
     }
 
-    @keyframes pmDustDriftFast {
-      from { transform: translate3d(0, 0, 0); }
-      to   { transform: translate3d(110px, 110px, 0); }
+    @keyframes moteDriftLeftUp {
+      0%   { transform: translate3d(22px, 12px, 0) scale(0.92); opacity: 0; }
+      9%   { opacity: var(--mote-op, 0.50); }
+      52%  { transform: translate3d(-10px, -6px, 0) scale(1.06); }
+      91%  { opacity: var(--mote-op, 0.50); }
+      100% { transform: translate3d(-38px, -18px, 0) scale(0.90); opacity: 0; }
+    }
+
+    @keyframes moteSwirlFloat {
+      0%   { transform: translate3d(-10px, -14px, 0) scale(0.95); opacity: 0; }
+      8%   { opacity: var(--mote-op, 0.54); }
+      38%  { transform: translate3d(18px, 2px, 0) scale(1.05); }
+      70%  { transform: translate3d(-12px, 14px, 0) scale(0.98); }
+      92%  { opacity: var(--mote-op, 0.54); }
+      100% { transform: translate3d(12px, 24px, 0) scale(0.90); opacity: 0; }
+    }
+
+    @keyframes moteLazyHover {
+      0%   { transform: translate3d(12px, -8px, 0) scale(0.92); opacity: 0; }
+      10%  { opacity: var(--mote-op, 0.46); }
+      50%  { transform: translate3d(-18px, 10px, 0) scale(1.08); }
+      90%  { opacity: var(--mote-op, 0.46); }
+      100% { transform: translate3d(14px, -12px, 0) scale(0.92); opacity: 0; }
     }
 
     @keyframes autoGearSpin {
@@ -1533,11 +1701,11 @@
     }
 
     @keyframes autoMetalSheen {
-      0%   { transform: translateX(-140%) skewX(-24deg); opacity: 0; }
-      18%  { opacity: 0.72; }
-      52%  { transform: translateX(220%) skewX(-24deg); opacity: 0.72; }
-      62%  { opacity: 0; }
-      100% { transform: translateX(220%) skewX(-24deg); opacity: 0; }
+      0%   { transform: translateX(-160%) skewX(-24deg); opacity: 0; }
+      16%  { opacity: 1; }
+      48%  { transform: translateX(340%) skewX(-24deg); opacity: 1; }
+      58%  { opacity: 0; }
+      100% { transform: translateX(340%) skewX(-24deg); opacity: 0; }
     }
 
     @keyframes windowBreezeFlow {
@@ -1545,14 +1713,14 @@
       to   { transform: translate3d(0, 0, 0); }
     }
 
-    @keyframes fanBladeSpin {
-      from { transform: rotate(0deg); }
-      to   { transform: rotate(360deg); }
-    }
-
     @keyframes fanWindFlow {
       from { transform: translate3d(-220px, 0, 0); }
       to   { transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes fanBladeSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
 
     @keyframes bubbleRise140 {
@@ -1566,103 +1734,53 @@
     }
 
     /* =========================================================
-       버튼 · 지도 · 안내 · 인앱 모달
+       위치 공유 · 지도 · 상태 메시지 · 인앱 대화상자
     ========================================================= */
-    button {
-      padding: 12px 18px;
-      border: none;
-      border-radius: 8px;
-      background: #2563eb;
-      color: white;
-      font-size: 15px;
-      cursor: pointer;
-      margin: 5px 5px 5px 0;
-    }
-
-    button:hover {
-      background: #1d4ed8;
-    }
-
-    button:disabled {
-      background: #2563eb;
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    button:disabled:hover {
-      background: #2563eb;
-    }
-
-    .stop {
-      background: #dc2626;
-    }
-
-    .stop:hover {
-      background: #b91c1c;
-    }
-
-    button.stop:disabled,
-    button.stop:disabled:hover {
-      background: #dc2626;
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .status {
+    .notice {
       margin: 12px 0;
-      line-height: 1.6;
-    }
-
-    #mapContainer {
-      background: #e9edf0;
-      border-radius: 12px;
-      padding: 8px;
-    }
-
-    #mapContainer[hidden] {
-      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #f2f4f7;
+      border: 1px solid #d9dfe6;
+      color: #36404a;
+      font-size: 14px;
+      line-height: 1.5;
     }
 
     #map {
       width: 100%;
-      height: 350px;
+      height: 320px;
       border-radius: 12px;
-      margin-top: 15px;
-      background: #e9edf0;
-      border: 1px solid #cbd2d9;
-    }
-
-    .notice,
-    .location-card .notice {
-      padding: 14px;
-      background: #f0f2f4;
-      border: 1px solid #d5dbe1;
-      border-radius: 8px;
+      border: 1px solid #d7dce1;
       margin-top: 12px;
-      line-height: 1.5;
-      color: #303840;
+      z-index: 1;
     }
 
     .cancel-marker {
+      margin-top: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 6px;
       background: #dc2626;
-      color: white;
-      border: none;
-      border-radius: 5px;
-      padding: 5px 9px;
-      margin-top: 7px;
-      cursor: pointer;
+      color: #ffffff;
     }
 
-    /* 인앱 알림/확인 대화상자 */
+    .status {
+      margin-top: 18px;
+      font-size: 13px;
+      text-align: right;
+    }
+
+    /* 인앱 알림 / 확인 대화상자 */
     .dialog-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 9999;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 35, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 9999;
     }
 
     .dialog-backdrop[hidden] {
@@ -1671,19 +1789,19 @@
 
     .dialog-box {
       width: 100%;
-      max-width: 380px;
+      max-width: 360px;
       background: #ffffff;
       border: 1px solid #d7dce1;
       border-radius: 14px;
       padding: 20px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 12px 32px rgba(15, 23, 35, 0.18);
     }
 
     .dialog-message {
       margin: 0 0 18px;
-      color: #202428;
       font-size: 14px;
-      line-height: 1.55;
+      color: #252a30;
+      line-height: 1.6;
       white-space: pre-line;
     }
 
@@ -1697,31 +1815,23 @@
       margin: 0;
       padding: 9px 16px;
       font-size: 14px;
-      width: auto;
     }
 
     .dialog-btn-secondary {
-      background: #e5e9ee;
+      background: #e5e9ef;
       color: #252a30;
     }
 
     .dialog-btn-secondary:hover {
-      background: #d5dce3;
+      background: #d5dce5;
     }
 
     /* =========================================================
-       태블릿 및 모바일 반응형
+       반응형 (태블릿 & 모바일)
     ========================================================= */
-    @media (max-width: 860px) {
+    @media (max-width: 780px) {
       .window-sub-grid {
         grid-template-columns: minmax(0, 1fr);
-      }
-
-      .window-sub-card.device-on::after,
-      .window-sub-card.device-off::after {
-        width: 92px;
-        height: 74px;
-        right: 12px;
       }
     }
 
@@ -1730,17 +1840,9 @@
         padding: 12px;
       }
 
-      .container {
-        width: 100%;
-      }
-
-      h1 {
-        font-size: 25px;
-      }
-
       .subtitle {
-        margin-bottom: 20px;
-        font-size: 13px;
+        font-size: 14px;
+        margin-bottom: 18px;
       }
 
       .grid {
@@ -1753,16 +1855,21 @@
       }
 
       .temperature-humidity .card {
-        padding: 12px;
+        padding: 14px;
       }
 
-      .dashboard-section {
-        margin-top: 20px;
+      .temperature-humidity .card-gauge-layer {
+        width: 74px;
+        height: 64px;
+        right: 2px;
+        bottom: 2px;
       }
 
       .dashboard-section .card,
+      .card,
+      .auto-control-card,
       .location-card {
-        padding: 15px;
+        padding: 16px;
       }
 
       .value,
@@ -1770,106 +1877,23 @@
         font-size: 26px;
       }
 
-      #humidityCard.hum-comfort::before {
-        width: 118px;
-        height: 88px;
-      }
-
-      #humidityCard.hum-comfort::after {
-        width: 92px;
-        height: 78px;
-      }
-
-      #rainCard.rain-clear::after {
-        width: 62px;
-        height: 62px;
-      }
-
-      #autoControlCard.auto-master-on::after,
-      #autoControlCard.auto-master-off::after {
-        width: 124px;
-        height: 124px;
-      }
-
-      .window-group-actions {
-        width: 100%;
-      }
-
-      .window-group-actions > button {
-        flex: 1 1 45%;
-        width: auto;
-      }
-
-      .window-sub-card.device-on::after,
-      .window-sub-card.device-off::after {
-        width: 78px;
-        height: 62px;
-        right: 10px;
-      }
-
-      #fanCard.device-on::after,
-      #fanCard.device-off::after {
-        width: 74px;
-        height: 74px;
-      }
-
-      #humidifierCard.device-on::after,
-      #humidifierCard.device-off::after {
-        width: 78px;
-        height: 78px;
-        right: 12px;
-      }
-
-      button {
-        width: 100%;
-        margin: 5px 0;
-      }
-
-      .auto-master-row,
-      .auto-device-row {
-        align-items: flex-start;
-      }
-
-      .auto-toggle {
-        width: 54px;
-        min-width: 54px;
-        margin: 0;
-      }
-
-      .auto-toggle.auto-toggle-sm {
-        width: 42px;
-        min-width: 42px;
-      }
-
-      .window-btn-pair > button {
-        width: auto;
-        margin: 0;
-      }
-
-      .auto-side-label {
-        font-size: 11px;
-      }
-
-      .auto-switch-wrap {
-        gap: 6px;
-      }
-
-      .device-control-row {
-        align-items: center;
-      }
-
       .device-control-row > button {
         flex: 1 1 42%;
-        width: auto;
+        padding: 10px 12px;
+        font-size: 14px;
+        margin: 4px 0;
       }
 
       .device-control-row .auto-switch-wrap {
-        flex: 0 0 auto;
-        margin-left: auto;
+        padding-left: 4px;
+        gap: 6px;
       }
 
-      #map {
-        height: 260px;
+      #fanCard::after,
+      #humidifierCard::after {
+        width: 76px;
+        height: 76px;
+        right: 10px;
       }
     }
   </style>
@@ -1877,22 +1901,23 @@
 
 <body>
   <div class="container">
-
     <h1>SMART HOME</h1>
-    <div class="subtitle">스마트홈 환경 모니터링 시스템</div>
+    <div class="subtitle">실시간 실내 환경 모니터링 및 원격 자동제어 대시보드</div>
 
     <!-- 센서 섹션 -->
     <div class="dashboard-section">
       <h2 class="section-heading">센서</h2>
       <div class="grid">
+        <!-- 온도 + 습도 2분할 -->
         <div class="temperature-humidity">
           <!-- 온도 카드 -->
           <div class="card" id="tempCard">
-            <!-- 온도 더움 전용 교차 아지랑이 레이어 (최대 불투명도 20%) -->
+            <!-- 온도(더움) 전용 최대 20% 비대칭 교차 아지랑이 -->
             <span class="temp-haze" aria-hidden="true">
               <span class="haze-white"></span>
               <span class="haze-red"></span>
             </span>
+            <span class="card-gauge-layer" id="tempGaugeLayer" aria-hidden="true"></span>
             <div class="sensor-card-header">
               <h3>온도</h3>
               <span class="sensor-state" id="tempStateText"></span>
@@ -1902,6 +1927,8 @@
 
           <!-- 습도 카드 -->
           <div class="card" id="humidityCard">
+            <span class="card-bg-layer" id="humidityBgLayer" aria-hidden="true"></span>
+            <span class="card-gauge-layer" id="humidityGaugeLayer" aria-hidden="true"></span>
             <div class="sensor-card-header">
               <h3>습도</h3>
               <span class="sensor-state" id="humidityStateText"></span>
@@ -1912,12 +1939,16 @@
 
         <!-- 빗물 감지 카드 -->
         <div class="card" id="rainCard">
+          <span class="card-gauge-layer" id="rainGaugeLayer" aria-hidden="true"></span>
           <h3>빗물 감지</h3>
           <div class="value" id="rainStatus"><span id="rain">--</span></div>
         </div>
 
         <!-- 미세먼지 카드 -->
         <div class="card" id="pm25Card">
+          <!-- 미세먼지 개별 입자 자유 부유 레이어 (보통 15개 · 나쁨 30개 · 매우 나쁨 45개) -->
+          <span class="pm-organic-field" id="pmOrganicField" aria-hidden="true"></span>
+          <span class="card-gauge-layer" id="pm25GaugeLayer" aria-hidden="true"></span>
           <div class="sensor-card-header">
             <h3>미세먼지</h3>
             <span class="sensor-state" id="pm25StateText"></span>
@@ -2120,7 +2151,6 @@
     <p class="status" id="firebaseStatus">
       Firebase 연결 확인 중...
     </p>
-
   </div>
 
   <!-- 인앱 알림 / 확인 대화상자 -->
@@ -2203,8 +2233,6 @@
     // =========================================================
     // 공통 유틸리티 (인앱 대화상자 & 애니메이션 끊김 방지 클래스 교체)
     // =========================================================
-
-    // alert/confirm 대신 사용하는 인앱 대화상자
     function showDialog(message, showCancel = false) {
       return new Promise(resolve => {
         const backdrop = document.getElementById("appDialog");
@@ -2243,7 +2271,6 @@
       }
     }
 
-    // 새로고침해도 같은 탭에서는 같은 사용자 ID를 유지
     function createUserId() {
       if (window.crypto && crypto.randomUUID) {
         return crypto.randomUUID();
@@ -2275,7 +2302,6 @@
         { attribution: "&copy; OpenStreetMap contributors" }
       ).addTo(map);
 
-      // 집 위치 선택 모드일 때만 지도 클릭을 처리
       map.on("click", function(event) {
         if (!selectionMode) return;
 
@@ -2647,8 +2673,8 @@
       if (!allowedTargets.includes(target) || autoControlSaving) return;
       if (target !== "master" && !masterAutoEnabled) return;
 
-      const previousSettings = { ...autoControlSettings };
-      const previousMasterState = masterAutoEnabled;
+      const prevMaster = masterAutoEnabled;
+      const prevSettings = { ...autoControlSettings };
 
       if (target === "master") {
         masterAutoEnabled = !masterAutoEnabled;
@@ -2656,66 +2682,416 @@
         autoControlSettings[target] = !autoControlSettings[target];
       }
 
+      autoControlInitialized = true;
       autoControlSaving = true;
       updateAutoControlDisplay();
-      document.getElementById("autoControlStatus").textContent =
-        "자동/수동 신호를 Firebase에 전송하고 있습니다...";
-
-      const timestamp = Date.now();
-      const updates = {};
-      const devices = target === "master" ? ALL_DEVICE_KEYS : [target];
-
-      if (target !== "master") {
-        updates["autoControl/" + target] = autoControlSettings[target];
-      }
-
-      devices.forEach(device => {
-        const mode = masterAutoEnabled && autoControlSettings[device] ? "auto" : "manual";
-        updates["deviceModes/" + device] = {
-          mode: mode,
-          updatedAt: timestamp,
-          updatedBy: "web"
-        };
-      });
 
       try {
-        const response = await fetch(FIREBASE_URL + "/.json", {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(updates)
+        const timestamp = Date.now();
+        const modesPayload = {};
+        ALL_DEVICE_KEYS.forEach(key => {
+          modesPayload[key] = {
+            mode: (masterAutoEnabled && autoControlSettings[key]) ? "auto" : "manual",
+            updatedAt: timestamp
+          };
         });
 
-        if (!response.ok) {
-          throw new Error("자동/수동 신호 전송 실패: " + response.status);
+        const requests = [
+          fetch(FIREBASE_URL + "/deviceModes.json", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(modesPayload)
+          })
+        ];
+
+        if (target !== "master") {
+          requests.push(
+            fetch(FIREBASE_URL + "/autoControl.json", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ [target]: autoControlSettings[target] })
+            })
+          );
         }
 
-        autoControlSaving = false;
-        updateAutoControlDisplay();
-        const targetLabel = target === "master"
-          ? (masterAutoEnabled ? "전체 자동 ON" : "전체 자동 OFF (전체 장치 수동 신호)")
-          : DEVICE_LABELS[target] + " 자동 설정";
-        document.getElementById("autoControlStatus").textContent =
-          targetLabel + " 신호를 Firebase에 전송했습니다.";
+        const responses = await Promise.all(requests);
+        if (responses.some(res => !res.ok)) {
+          throw new Error("Firebase 자동설정 저장 실패");
+        }
       } catch (error) {
-        autoControlSettings = previousSettings;
-        masterAutoEnabled = previousMasterState;
+        masterAutoEnabled = prevMaster;
+        autoControlSettings = prevSettings;
+        console.error("자동설정 저장 실패:", error);
+      } finally {
         autoControlSaving = false;
         updateAutoControlDisplay();
-        document.getElementById("autoControlStatus").textContent =
-          "설정 전송 실패: " + error.message;
-        console.error("자동설정 전송 오류:", error);
       }
     }
 
     // =========================================================
-    // 센서 카드 상태 및 동적 배경 갱신
+    // 센서 카드 동적 배경 및 상태 텍스트 갱신
     // =========================================================
+
+    // 2안 통일 반원 게이지 & 습도 SVG 배경 생성 유틸리티 (중복 렌더링 방지 캐시 포함)
+    let sensorSvgUid = 1;
+    let lastRenderedTempGauge = undefined;
+    let lastRenderedHumBgState = undefined;
+    let lastRenderedHumGauge = undefined;
+    let lastRenderedRainGauge = undefined;
+    let lastRenderedPmGauge = undefined;
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = (angleDeg - 90) * Math.PI / 180;
+      return {
+        x: +(cx + r * Math.cos(rad)).toFixed(2),
+        y: +(cy + r * Math.sin(rad)).toFixed(2)
+      };
+    }
+
+    function describeArc(cx, cy, r, startDeg, endDeg) {
+      const start = polarToCartesian(cx, cy, r, startDeg);
+      const end = polarToCartesian(cx, cy, r, endDeg);
+      const largeArc = Math.abs(endDeg - startDeg) > 180 ? 1 : 0;
+      return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`;
+    }
+
+    function buildGaugeSvg(cfg) {
+      const uid = "g" + (sensorSvgUid++);
+      const cx = 56;
+      const cy = 54;
+      const r = 36;
+      const minAngle = -118;
+      const maxAngle = 118;
+
+      const ratio = Math.max(0, Math.min(1, cfg.ratio));
+      const dotAngle = minAngle + (maxAngle - minAngle) * ratio;
+      const dotPos = polarToCartesian(cx, cy, r, dotAngle);
+
+      const fullTrackPath = describeArc(cx, cy, r, minAngle, maxAngle);
+      const highlightStart = minAngle + (maxAngle - minAngle) * cfg.zoneStart;
+      const highlightEnd = minAngle + (maxAngle - minAngle) * cfg.zoneEnd;
+      const highlightPath = describeArc(cx, cy, r, highlightStart, highlightEnd);
+
+      const tickLeft = polarToCartesian(cx, cy, r, -68);
+      const tickRight = polarToCartesian(cx, cy, r, 68);
+
+      return `
+        <svg class="gauge-svg" viewBox="0 0 112 96" aria-hidden="true">
+          <defs>
+            <radialGradient id="${uid}Glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="${cfg.glowCenter}" stop-opacity="${cfg.glowOpacity}" />
+              <stop offset="100%" stop-color="${cfg.glowEdge}" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle class="gauge-ring-glow" cx="${cx}" cy="${cy}" r="42" fill="url(#${uid}Glow)" />
+          <path d="${fullTrackPath}" fill="none" stroke="${cfg.trackColor}" stroke-width="5.8" stroke-linecap="round" opacity="${cfg.trackOpacity}" />
+          <path d="${highlightPath}" fill="none" stroke="${cfg.arcColor}" stroke-width="5.8" stroke-linecap="round" opacity="${cfg.arcOpacity}" />
+          <circle cx="${tickLeft.x}" cy="${tickLeft.y}" r="1.6" fill="${cfg.tickColor}" opacity="0.55" />
+          <circle cx="${tickRight.x}" cy="${tickRight.y}" r="1.6" fill="${cfg.tickColor}" opacity="0.55" />
+          <circle class="gauge-pulse-dot" cx="${dotPos.x}" cy="${dotPos.y}" r="4.6" fill="${cfg.dotFill}" stroke="${cfg.dotStroke}" stroke-width="2" />
+          <g transform="translate(${cx}, ${cy})">${cfg.iconSvg}</g>
+        </svg>
+      `;
+    }
+
+    function buildTempGauge(tempVal) {
+      const num = Number(tempVal);
+      const ratio = Math.max(0, Math.min(1, (num - 4) / (38 - 4)));
+      const isCold = num < 18;
+      const isHot = num > 26;
+
+      const palette = isCold
+        ? {
+            glowCenter: "#ffffff", glowEdge: "#8ec5f5", glowOpacity: 0.65,
+            trackColor: "#ffffff", trackOpacity: 0.56,
+            arcColor: "#3b8fd9", arcOpacity: 0.72, zoneStart: 0, zoneEnd: Math.max(0.06, ratio),
+            tickColor: "#3a7ab8", dotFill: "#2474bd", dotStroke: "#ffffff",
+            iconFill: "#ffffff", iconStroke: "#317bc2", mercury: "#3b8fd9"
+          }
+        : isHot
+          ? {
+              glowCenter: "#fff7e0", glowEdge: "#ff9b4a", glowOpacity: 0.58,
+              trackColor: "#ffffff", trackOpacity: 0.52,
+              arcColor: "#e85d24", arcOpacity: 0.78, zoneStart: 0.62, zoneEnd: Math.max(0.68, ratio),
+              tickColor: "#c45621", dotFill: "#d94b16", dotStroke: "#ffffff",
+              iconFill: "#fff8ed", iconStroke: "#d1501b", mercury: "#e85d24"
+            }
+          : {
+              glowCenter: "#ffffff", glowEdge: "#7cd4a6", glowOpacity: 0.66,
+              trackColor: "#ffffff", trackOpacity: 0.6,
+              arcColor: "#2da66b", arcOpacity: 0.68, zoneStart: 0.36, zoneEnd: 0.64,
+              tickColor: "#389c6a", dotFill: "#208c57", dotStroke: "#ffffff",
+              iconFill: "#ffffff", iconStroke: "#329664", mercury: "#2da66b"
+            };
+
+      const mercuryY = isHot ? -9 : (isCold ? 1 : -4);
+      const iconSvg = `
+        <path d="M -3.5 -12 A 3.5 3.5 0 0 1 3.5 -12 L 3.5 2.5 A 7.5 7.5 0 1 1 -3.5 2.5 Z"
+          fill="${palette.iconFill}" fill-opacity="0.78" stroke="${palette.iconStroke}" stroke-width="1.5" stroke-opacity="0.72" />
+        <line x1="0" y1="${mercuryY}" x2="0" y2="8.5" stroke="${palette.mercury}" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="0" cy="9" r="3.6" fill="${palette.mercury}" />
+      `;
+      return buildGaugeSvg({ ...palette, ratio, iconSvg });
+    }
+
+    function buildHumGauge(humVal) {
+      const num = Number(humVal);
+      const ratio = Math.max(0, Math.min(1, num / 100));
+      const isDry = num < 40;
+      const isHumid = num > 65;
+
+      const palette = isDry
+        ? {
+            glowCenter: "#fffdf5", glowEdge: "#e0b36c", glowOpacity: 0.55,
+            trackColor: "#ffffff", trackOpacity: 0.58,
+            arcColor: "#c78932", arcOpacity: 0.72, zoneStart: 0, zoneEnd: Math.max(0.06, ratio),
+            tickColor: "#a8742a", dotFill: "#b5741e", dotStroke: "#ffffff",
+            dropFill: "#fffaf0", dropStroke: "#b87c2a", dropShine: "#d9a252"
+          }
+        : isHumid
+          ? {
+              glowCenter: "#d9eeff", glowEdge: "#7cb4e8", glowOpacity: 0.28,
+              trackColor: "#ffffff", trackOpacity: 0.24,
+              arcColor: "#8ed0ff", arcOpacity: 0.84, zoneStart: 0.65, zoneEnd: Math.max(0.7, ratio),
+              tickColor: "#cfe8ff", dotFill: "#7cc8ff", dotStroke: "#ffffff",
+              dropFill: "#d6eeff", dropStroke: "#ffffff", dropShine: "#ffffff"
+            }
+          : {
+              glowCenter: "#ffffff", glowEdge: "#8be0ec", glowOpacity: 0.7,
+              trackColor: "#ffffff", trackOpacity: 0.6,
+              arcColor: "#2da6ba", arcOpacity: 0.68, zoneStart: 0.4, zoneEnd: 0.65,
+              tickColor: "#52b6c7", dotFill: "#2396a8", dotStroke: "#ffffff",
+              dropFill: "#ffffff", dropStroke: "#48b3c4", dropShine: "#62c7d6"
+            };
+
+      const iconSvg = `
+        <path d="M 0 -12 C 0 -12 -10 1.5 -10 8.5 A 10 10 0 0 0 10 8.5 C 10 1.5 0 -12 0 -12 Z"
+          fill="${palette.dropFill}" fill-opacity="${isHumid ? 0.36 : 0.76}" stroke="${palette.dropStroke}" stroke-width="1.5" stroke-opacity="0.72" />
+        <path d="M -3.8 8 A 4.8 4.8 0 0 0 1 13" fill="none" stroke="${palette.dropShine}" stroke-width="1.6" stroke-linecap="round" opacity="0.78" />
+      `;
+      return buildGaugeSvg({ ...palette, ratio, iconSvg });
+    }
+
+    function buildRainGauge(isRain) {
+      if (!isRain) {
+        const iconSvg = `
+          <g class="gauge-sun-spin">
+            <g stroke="#f59e0b" stroke-width="1.9" stroke-linecap="round" opacity="0.88">
+              <line x1="0" y1="-15" x2="0" y2="-11.5" />
+              <line x1="0" y1="11.5" x2="0" y2="15" />
+              <line x1="-15" y1="0" x2="-11.5" y2="0" />
+              <line x1="11.5" y1="0" x2="15" y2="0" />
+              <line x1="-10.6" y1="-10.6" x2="-8.1" y2="-8.1" />
+              <line x1="10.6" y1="-10.6" x2="8.1" y2="-8.1" />
+              <line x1="-10.6" y1="10.6" x2="-8.1" y2="8.1" />
+              <line x1="10.6" y1="10.6" x2="8.1" y2="8.1" />
+            </g>
+          </g>
+          <circle cx="0" cy="0" r="7.8" fill="#ffc933" stroke="#ffffff" stroke-width="1.4" />
+          <circle cx="-2" cy="-2" r="3" fill="#fff2b2" opacity="0.85" />
+        `;
+        return buildGaugeSvg({
+          ratio: 0.22,
+          glowCenter: "#fff7cc", glowEdge: "#ffd257", glowOpacity: 0.65,
+          trackColor: "#ffffff", trackOpacity: 0.62,
+          arcColor: "#f5b025", arcOpacity: 0.78, zoneStart: 0.04, zoneEnd: 0.42,
+          tickColor: "#5094c7", dotFill: "#f59e0b", dotStroke: "#ffffff",
+          iconSvg
+        });
+      }
+
+      const iconSvg = `
+        <path d="M -9 3 A 5.5 5.5 0 0 1 -6 -7.5 A 7 7 0 0 1 7.5 -5.5 A 4.8 4.8 0 0 1 8.5 3 Z"
+          fill="#e2f1ff" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.2" />
+        <g stroke="#9fd4ff" stroke-width="1.8" stroke-linecap="round">
+          <line x1="-4.5" y1="7" x2="-6" y2="11.5" />
+          <line x1="0.5" y1="7.5" x2="-1" y2="12" />
+          <line x1="5.5" y1="7" x2="4" y2="11.5" />
+        </g>
+      `;
+      return buildGaugeSvg({
+        ratio: 0.82,
+        glowCenter: "#cfe8ff", glowEdge: "#7bb6e8", glowOpacity: 0.26,
+        trackColor: "#ffffff", trackOpacity: 0.24,
+        arcColor: "#8ecaff", arcOpacity: 0.86, zoneStart: 0.58, zoneEnd: 0.96,
+        tickColor: "#cde6ff", dotFill: "#7cc4ff", dotStroke: "#ffffff",
+        iconSvg
+      });
+    }
+
+    function buildPmGauge(pmVal) {
+      const num = Number(pmVal);
+      const ratio = Math.min(1, Math.max(0, num / 110));
+
+      let p;
+      let iconSvg;
+      if (num <= 15) {
+        p = {
+          glowCenter: "#ffffff", glowEdge: "#84cdf5", glowOpacity: 0.68,
+          trackColor: "#ffffff", trackOpacity: 0.62,
+          arcColor: "#2490d6", arcOpacity: 0.74, zoneStart: 0, zoneEnd: Math.max(0.08, ratio),
+          tickColor: "#3888bf", dotFill: "#1a7cc2", dotStroke: "#ffffff"
+        };
+        iconSvg = `
+          <g fill="none" stroke="#1f7ec2" stroke-width="1.8" stroke-linecap="round">
+            <path d="M -11 -4 L 4 -4 C 7.5 -4, 7.5 -9.5, 4 -9.5 C 1.8 -9.5, 1.2 -8, 1.8 -6.8" />
+            <path d="M -12 2 L 9 2 C 12 2, 12 7, 8.8 7 C 7 7, 6.5 5.6, 7.2 4.6" />
+            <path d="M -8 8 L 2 8" opacity="0.65" />
+          </g>
+        `;
+      } else if (num <= 35) {
+        p = {
+          glowCenter: "#ffffff", glowEdge: "#8ed49c", glowOpacity: 0.65,
+          trackColor: "#ffffff", trackOpacity: 0.6,
+          arcColor: "#3aa357", arcOpacity: 0.72, zoneStart: 0, zoneEnd: ratio,
+          tickColor: "#468f58", dotFill: "#2a8c44", dotStroke: "#ffffff"
+        };
+        iconSvg = `
+          <g fill="none" stroke="#2c7d42" stroke-width="1.7" stroke-linecap="round">
+            <path d="M -10 -2 Q -2 -7 6 -2 T 11 -2" />
+            <path d="M -9 5 Q -1 1 7 5" opacity="0.72" />
+          </g>
+          <circle cx="-6" cy="-8" r="1.8" fill="#3aa357" opacity="0.75" />
+          <circle cx="8" cy="9" r="1.6" fill="#3aa357" opacity="0.65" />
+        `;
+      } else if (num <= 75) {
+        p = {
+          glowCenter: "#fff8e6", glowEdge: "#e09c3d", glowOpacity: 0.56,
+          trackColor: "#ffffff", trackOpacity: 0.54,
+          arcColor: "#cc7b16", arcOpacity: 0.8, zoneStart: 0, zoneEnd: ratio,
+          tickColor: "#a86818", dotFill: "#bf6d0a", dotStroke: "#ffffff"
+        };
+        iconSvg = `
+          <g fill="#a35b0c">
+            <circle cx="-7" cy="-5" r="2.6" opacity="0.82" />
+            <circle cx="3" cy="-7" r="2.0" opacity="0.72" />
+            <circle cx="9" cy="0" r="2.4" opacity="0.78" />
+            <circle cx="-2" cy="3" r="3.2" opacity="0.88" />
+            <circle cx="-9" cy="7" r="1.9" opacity="0.68" />
+            <circle cx="6" cy="8" r="2.2" opacity="0.76" />
+          </g>
+        `;
+      } else {
+        p = {
+          glowCenter: "#f5cfa0", glowEdge: "#c47d34", glowOpacity: 0.28,
+          trackColor: "#ffffff", trackOpacity: 0.22,
+          arcColor: "#f0b468", arcOpacity: 0.9, zoneStart: 0, zoneEnd: ratio,
+          tickColor: "#f2d6b3", dotFill: "#f5a94c", dotStroke: "#ffffff"
+        };
+        iconSvg = `
+          <g fill="#ffe2bd">
+            <circle cx="-8" cy="-6" r="2.8" opacity="0.9" />
+            <circle cx="2" cy="-8" r="2.2" opacity="0.82" />
+            <circle cx="9" cy="-2" r="2.6" opacity="0.86" />
+            <circle cx="-2" cy="1" r="3.4" opacity="0.94" />
+            <circle cx="-9" cy="7" r="2.2" opacity="0.78" />
+            <circle cx="5" cy="7" r="2.5" opacity="0.86" />
+            <circle cx="-1" cy="10" r="1.8" opacity="0.72" />
+          </g>
+        `;
+      }
+      return buildGaugeSvg({ ...p, ratio, iconSvg });
+    }
+
+    function buildOrganicTumbleweed(scale, tone) {
+      const dark = tone === "back" ? "#a87e41" : "#8b6228";
+      const mid  = tone === "back" ? "#bf9657" : "#a97b3a";
+      const lite = tone === "back" ? "#d6b277" : "#cfa15d";
+      return `
+        <g transform="scale(${scale})">
+          <path d="M -11 -4 C -13 -11, -5 -15, 2 -13 C 9 -14, 15 -8, 13 -1 C 15 6, 9 13, 2 12 C -5 14, -13 9, -12 2 Z" fill="${mid}" opacity="0.34" />
+          <path d="M -8 -2 C -9 -8, -2 -11, 3 -9 C 9 -10, 11 -4, 9 1 C 10 7, 4 10, -2 8 C -7 9, -10 4, -8 -2 Z" fill="${dark}" opacity="0.28" />
+          <g fill="none" stroke-linecap="round">
+            <path d="M -12 1 C -13 -8, -4 -14, 5 -11 C 13 -8, 14 2, 8 9 C 2 14, -9 12, -12 3" stroke="${dark}" stroke-width="1.35" opacity="0.88" />
+            <path d="M -9 -7 C -1 -12, 9 -7, 11 2 C 11 9, 2 13, -6 9 C -11 6, -12 -2, -7 -8" stroke="${mid}" stroke-width="1.2" opacity="0.86" />
+            <path d="M -6 8 C -11 1, -7 -9, 1 -10 C 8 -10, 11 -1, 6 6 C 1 11, -7 9, -9 2" stroke="${lite}" stroke-width="1.05" opacity="0.78" />
+            <path d="M -8 -2 C -3 -6, 4 -5, 9 1" stroke="${dark}" stroke-width="1.1" opacity="0.8" />
+            <path d="M -7 4 C -1 1, 5 4, 8 -4" stroke="${mid}" stroke-width="1.05" opacity="0.78" />
+            <path d="M -2 -9 C -4 -2, 2 3, 1 10" stroke="${dark}" stroke-width="1.0" opacity="0.74" />
+            <path d="M 4 -8 C 0 -1, -4 2, -6 8" stroke="${lite}" stroke-width="0.95" opacity="0.72" />
+            <path d="M -10 -5 C -13 -7, -14 -4, -13 -1" stroke="${mid}" stroke-width="0.9" opacity="0.76" />
+            <path d="M 6 -10 C 10 -12, 13 -9, 12 -5" stroke="${dark}" stroke-width="0.9" opacity="0.74" />
+            <path d="M 11 4 C 13 7, 11 10, 7 10" stroke="${mid}" stroke-width="0.85" opacity="0.72" />
+            <path d="M -6 10 C -9 11, -12 8, -11 5" stroke="${lite}" stroke-width="0.85" opacity="0.7" />
+          </g>
+          <g fill="${dark}" opacity="0.62">
+            <circle cx="-5" cy="-5" r="1.0" /><circle cx="5" cy="-3" r="0.9" />
+            <circle cx="-2" cy="5" r="1.0" /><circle cx="6" cy="5" r="0.85" />
+          </g>
+        </g>
+      `;
+    }
+
+    function buildDryBgSvg() {
+      const uid = "d" + (sensorSvgUid++);
+      return `
+        <svg class="bg-svg" viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <filter id="${uid}FarBlur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="0.55" />
+            </filter>
+          </defs>
+          <path d="M 0 76 Q 62 60 132 74 T 260 68 L 260 110 L 0 110 Z" fill="#e6c489" opacity="0.34" />
+          <path d="M 0 88 Q 74 74 152 88 T 260 82 L 260 110 L 0 110 Z" fill="#d9af68" opacity="0.32" />
+          <g fill="none" stroke="#bf8f44" stroke-linecap="round">
+            <path class="dry-stream-1" d="M -20 34 C 36 22, 92 44, 152 30 C 194 20, 232 34, 280 26" stroke-width="1.6" />
+            <path class="dry-stream-2" d="M -20 58 C 44 48, 98 66, 162 54 C 204 46, 236 58, 280 50" stroke-width="1.35" />
+            <path class="dry-stream-3" d="M -10 80 C 48 72, 114 86, 178 76 C 216 70, 246 80, 282 74" stroke-width="1.15" />
+          </g>
+          <g class="tumble-move-back" filter="url(#${uid}FarBlur)">
+            <g transform="translate(0, 70)">
+              <ellipse class="tumble-shadow-back" cx="0" cy="8.5" rx="8.5" ry="2.2" fill="#8b6228" opacity="0.18" />
+              <g class="tumble-bounce-back"><g class="tumble-spin-back">${buildOrganicTumbleweed(0.48, "back")}</g></g>
+            </g>
+          </g>
+          <g class="tumble-move-front">
+            <g transform="translate(0, 81)">
+              <ellipse class="tumble-shadow-front" cx="0" cy="12" rx="13" ry="3.2" fill="#7c5625" opacity="0.26" />
+              <g class="tumble-bounce-front"><g class="tumble-spin-front">${buildOrganicTumbleweed(0.76, "front")}</g></g>
+            </g>
+          </g>
+        </svg>
+      `;
+    }
+
+    function buildCottonBreezeBgSvg() {
+      const uid = "c" + (sensorSvgUid++);
+      return `
+        <svg class="bg-svg" viewBox="0 0 260 110" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="${uid}Linen1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="46%" stop-color="#ffffff" stop-opacity="0.54" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06" />
+            </linearGradient>
+            <linearGradient id="${uid}Linen2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06" />
+              <stop offset="52%" stop-color="#ffffff" stop-opacity="0.62" />
+              <stop offset="100%" stop-color="#a2e3ec" stop-opacity="0.06" />
+            </linearGradient>
+          </defs>
+          <g class="linen-fold-2">
+            <path d="M 96 -8 C 118 28, 88 72, 114 118 L 176 118 C 150 72, 180 28, 158 -8 Z" fill="url(#${uid}Linen1)" />
+          </g>
+          <g class="linen-fold-1">
+            <path d="M 148 -8 C 170 30, 140 72, 168 118 L 232 118 C 204 72, 234 30, 212 -8 Z" fill="url(#${uid}Linen2)" />
+            <path d="M 202 -8 C 222 32, 196 72, 220 118 L 272 118 L 272 -8 Z" fill="url(#${uid}Linen1)" opacity="0.78" />
+          </g>
+          <g class="linen-mote" fill="#ffffff">
+            <circle cx="128" cy="34" r="2.2" opacity="0.8" />
+            <circle cx="164" cy="72" r="1.8" opacity="0.72" />
+            <circle cx="112" cy="82" r="1.6" opacity="0.64" />
+          </g>
+        </svg>
+      `;
+    }
 
     // 온도: 추움(<18) / 쾌적(18~26) / 더움(>26)
     function updateTemperatureDisplay(value) {
       const label = document.getElementById("temperature");
       const stateLabel = document.getElementById("tempStateText");
       const card = document.getElementById("tempCard");
+      const gaugeLayer = document.getElementById("tempGaugeLayer");
       const hasValue = value !== null && value !== undefined && String(value).trim() !== "";
       const num = hasValue ? Number(value) : NaN;
 
@@ -2724,6 +3100,10 @@
       if (Number.isNaN(num)) {
         applyExclusiveClass(card, ["temp-cold", "temp-comfort", "temp-hot"], null);
         if (stateLabel) stateLabel.textContent = "";
+        if (gaugeLayer && lastRenderedTempGauge !== null) {
+          gaugeLayer.innerHTML = "";
+          lastRenderedTempGauge = null;
+        }
         return;
       }
 
@@ -2739,6 +3119,10 @@
 
       applyExclusiveClass(card, ["temp-cold", "temp-comfort", "temp-hot"], nextClass);
       if (stateLabel) stateLabel.textContent = nextState;
+      if (gaugeLayer && lastRenderedTempGauge !== num) {
+        gaugeLayer.innerHTML = buildTempGauge(num);
+        lastRenderedTempGauge = num;
+      }
     }
 
     // 습도: 건조(<40) / 적정(40~65) / 습함(>65)
@@ -2746,6 +3130,8 @@
       const label = document.getElementById("humidity");
       const stateLabel = document.getElementById("humidityStateText");
       const card = document.getElementById("humidityCard");
+      const bgLayer = document.getElementById("humidityBgLayer");
+      const gaugeLayer = document.getElementById("humidityGaugeLayer");
       const hasValue = value !== null && value !== undefined && String(value).trim() !== "";
       const num = hasValue ? Number(value) : NaN;
 
@@ -2754,6 +3140,14 @@
       if (Number.isNaN(num)) {
         applyExclusiveClass(card, ["hum-dry", "hum-comfort", "hum-humid"], null);
         if (stateLabel) stateLabel.textContent = "";
+        if (bgLayer && lastRenderedHumBgState !== null) {
+          bgLayer.innerHTML = "";
+          lastRenderedHumBgState = null;
+        }
+        if (gaugeLayer && lastRenderedHumGauge !== null) {
+          gaugeLayer.innerHTML = "";
+          lastRenderedHumGauge = null;
+        }
         return;
       }
 
@@ -2769,12 +3163,30 @@
 
       applyExclusiveClass(card, ["hum-dry", "hum-comfort", "hum-humid"], nextClass);
       if (stateLabel) stateLabel.textContent = nextState;
+
+      // 단계가 바뀔 때만 배경 SVG를 갱신해 3초 폴링 시 덤불·코튼 브리즈 애니메이션 끊김 방지
+      if (bgLayer && lastRenderedHumBgState !== nextClass) {
+        if (nextClass === "hum-dry") {
+          bgLayer.innerHTML = buildDryBgSvg();
+        } else if (nextClass === "hum-comfort") {
+          bgLayer.innerHTML = buildCottonBreezeBgSvg();
+        } else {
+          bgLayer.innerHTML = "";
+        }
+        lastRenderedHumBgState = nextClass;
+      }
+
+      if (gaugeLayer && lastRenderedHumGauge !== num) {
+        gaugeLayer.innerHTML = buildHumGauge(num);
+        lastRenderedHumGauge = num;
+      }
     }
 
     // 빗물 감지: 맑음 / 비
     function updateRainDisplay(value) {
       const label = document.getElementById("rain");
       const rainCard = document.getElementById("rainCard");
+      const gaugeLayer = document.getElementById("rainGaugeLayer");
       const normalized = value === null || value === undefined
         ? ""
         : String(value).trim().toLowerCase();
@@ -2787,13 +3199,19 @@
       label.textContent = isRain ? "비" : (isClear ? "맑음" : "--");
       const nextClass = isRain ? "rain-detected" : (isClear ? "rain-clear" : null);
       applyExclusiveClass(rainCard, ["rain-detected", "rain-clear"], nextClass);
-    }
 
+      const rainKey = isRain ? "rain" : (isClear ? "clear" : null);
+      if (gaugeLayer && lastRenderedRainGauge !== rainKey) {
+        gaugeLayer.innerHTML = rainKey ? buildRainGauge(isRain) : "";
+        lastRenderedRainGauge = rainKey;
+      }
+    }
     // 미세먼지(PM2.5): 좋음(0~15) / 보통(16~35) / 나쁨(36~75) / 매우 나쁨(76+)
     function updatePm25Display(value) {
       const label = document.getElementById("pm25");
       const stateLabel = document.getElementById("pm25StateText");
       const card = document.getElementById("pm25Card");
+      const gaugeLayer = document.getElementById("pm25GaugeLayer");
       const hasValue = value !== null && value !== undefined && String(value).trim() !== "";
       const num = hasValue ? Number(value) : NaN;
 
@@ -2801,7 +3219,12 @@
 
       if (Number.isNaN(num)) {
         applyExclusiveClass(card, ["pm-good", "pm-moderate", "pm-bad", "pm-very-bad"], null);
+        renderPmOrganicMotes(null);
         if (stateLabel) stateLabel.textContent = "";
+        if (gaugeLayer && lastRenderedPmGauge !== null) {
+          gaugeLayer.innerHTML = "";
+          lastRenderedPmGauge = null;
+        }
         return;
       }
 
@@ -2819,102 +3242,194 @@
       }
 
       applyExclusiveClass(card, ["pm-good", "pm-moderate", "pm-bad", "pm-very-bad"], nextClass);
+      renderPmOrganicMotes(nextClass);
       if (stateLabel) stateLabel.textContent = nextState;
+      if (gaugeLayer && lastRenderedPmGauge !== num) {
+        gaugeLayer.innerHTML = buildPmGauge(num);
+        lastRenderedPmGauge = num;
+      }
+    }
+
+    // 미세먼지(PM2.5) 개별 자유 부유 입자 45개 설정 (보통 15 · 나쁨 30 · 매우 나쁨 45)
+    const PM_ORGANIC_MOTES = [
+      // 1 ~ 15 (보통)
+      { left: 6,  top: 22, size: 5.6, blur: 0.0, anim: "moteDriftRightWave", dur: 11.3, delay: -2.1,  op: 0.50 },
+      { left: 15, top: 74, size: 4.8, blur: 0.0, anim: "moteSwirlFloat",     dur: 14.7, delay: -6.4,  op: 0.48 },
+      { left: 23, top: 36, size: 6.4, blur: 0.5, anim: "moteLazyHover",      dur: 16.9, delay: -3.5,  op: 0.42 },
+      { left: 31, top: 62, size: 5.0, blur: 0.0, anim: "moteDriftLeftUp",    dur: 13.1, delay: -8.2,  op: 0.52 },
+      { left: 39, top: 18, size: 4.4, blur: 0.0, anim: "moteDriftRightWave", dur: 9.7,  delay: -4.8,  op: 0.54 },
+      { left: 46, top: 80, size: 6.0, blur: 0.4, anim: "moteDriftLeftUp",    dur: 17.3, delay: -11.0, op: 0.46 },
+      { left: 54, top: 30, size: 5.2, blur: 0.0, anim: "moteSwirlFloat",     dur: 12.1, delay: -1.9,  op: 0.50 },
+      { left: 62, top: 68, size: 4.6, blur: 0.0, anim: "moteDriftRightWave", dur: 10.7, delay: -7.5,  op: 0.52 },
+      { left: 70, top: 20, size: 6.6, blur: 0.6, anim: "moteLazyHover",      dur: 18.7, delay: -5.3,  op: 0.42 },
+      { left: 77, top: 52, size: 4.8, blur: 0.0, anim: "moteDriftLeftUp",    dur: 12.9, delay: -2.7,  op: 0.52 },
+      { left: 84, top: 78, size: 5.6, blur: 0.2, anim: "moteSwirlFloat",     dur: 15.3, delay: -9.6,  op: 0.48 },
+      { left: 91, top: 32, size: 4.6, blur: 0.0, anim: "moteDriftLeftUp",    dur: 10.3, delay: -6.1,  op: 0.54 },
+      { left: 26, top: 84, size: 4.4, blur: 0.0, anim: "moteDriftRightWave", dur: 8.9,  delay: -1.2,  op: 0.50 },
+      { left: 58, top: 14, size: 5.4, blur: 0.3, anim: "moteSwirlFloat",     dur: 13.7, delay: -10.2, op: 0.46 },
+      { left: 94, top: 64, size: 6.0, blur: 0.5, anim: "moteLazyHover",      dur: 16.1, delay: -8.8,  op: 0.44 },
+      // 16 ~ 30 (나쁨)
+      { left: 10, top: 48, size: 4.8, blur: 0.0, anim: "moteDriftLeftUp",    dur: 11.1, delay: -3.9,  op: 0.52 },
+      { left: 42, top: 46, size: 5.8, blur: 0.3, anim: "moteLazyHover",      dur: 15.7, delay: -7.1,  op: 0.46 },
+      { left: 66, top: 44, size: 4.6, blur: 0.0, anim: "moteSwirlFloat",     dur: 10.1, delay: -5.5,  op: 0.54 },
+      { left: 86, top: 16, size: 5.2, blur: 0.2, anim: "moteDriftRightWave", dur: 14.1, delay: -9.1,  op: 0.50 },
+      { left: 18, top: 14, size: 4.8, blur: 0.0, anim: "moteSwirlFloat",     dur: 12.7, delay: -3.1,  op: 0.50 },
+      { left: 34, top: 32, size: 6.0, blur: 0.4, anim: "moteDriftLeftUp",    dur: 14.3, delay: -8.6,  op: 0.46 },
+      { left: 50, top: 58, size: 4.5, blur: 0.0, anim: "moteDriftRightWave", dur: 9.3,  delay: -5.2,  op: 0.54 },
+      { left: 64, top: 84, size: 5.4, blur: 0.2, anim: "moteLazyHover",      dur: 16.7, delay: -1.6,  op: 0.48 },
+      { left: 79, top: 28, size: 4.6, blur: 0.0, anim: "moteDriftLeftUp",    dur: 11.7, delay: -6.9,  op: 0.52 },
+      { left: 92, top: 84, size: 5.2, blur: 0.2, anim: "moteSwirlFloat",     dur: 13.9, delay: -10.5, op: 0.48 },
+      { left: 12, top: 88, size: 5.0, blur: 0.0, anim: "moteDriftRightWave", dur: 12.3, delay: -4.1,  op: 0.50 },
+      { left: 48, top: 22, size: 5.6, blur: 0.3, anim: "moteLazyHover",      dur: 17.9, delay: -9.4,  op: 0.46 },
+      { left: 73, top: 70, size: 4.6, blur: 0.0, anim: "moteSwirlFloat",     dur: 10.9, delay: -2.4,  op: 0.54 },
+      { left: 88, top: 48, size: 6.2, blur: 0.5, anim: "moteDriftLeftUp",    dur: 15.1, delay: -7.8,  op: 0.44 },
+      { left: 72, top: 86, size: 4.8, blur: 0.0, anim: "moteDriftRightWave", dur: 11.9, delay: -4.4,  op: 0.50 },
+      // 31 ~ 45 (매우 나쁨)
+      { left: 4,  top: 62, size: 5.2, blur: 0.0, anim: "moteSwirlFloat",     dur: 13.3, delay: -5.8,  op: 0.52 },
+      { left: 20, top: 54, size: 4.5, blur: 0.0, anim: "moteDriftRightWave", dur: 10.5, delay: -1.7,  op: 0.54 },
+      { left: 29, top: 16, size: 5.8, blur: 0.4, anim: "moteLazyHover",      dur: 16.3, delay: -9.9,  op: 0.46 },
+      { left: 36, top: 72, size: 4.8, blur: 0.0, anim: "moteDriftLeftUp",    dur: 12.5, delay: -4.6,  op: 0.52 },
+      { left: 44, top: 34, size: 4.4, blur: 0.0, anim: "moteSwirlFloat",     dur: 9.9,  delay: -7.3,  op: 0.54 },
+      { left: 53, top: 76, size: 6.4, blur: 0.5, anim: "moteDriftRightWave", dur: 14.9, delay: -2.9,  op: 0.46 },
+      { left: 60, top: 36, size: 4.9, blur: 0.0, anim: "moteDriftLeftUp",    dur: 11.5, delay: -8.4,  op: 0.52 },
+      { left: 68, top: 58, size: 5.5, blur: 0.2, anim: "moteLazyHover",      dur: 17.1, delay: -6.2,  op: 0.48 },
+      { left: 75, top: 14, size: 4.6, blur: 0.0, anim: "moteSwirlFloat",     dur: 10.6, delay: -3.3,  op: 0.54 },
+      { left: 81, top: 64, size: 5.2, blur: 0.2, anim: "moteDriftRightWave", dur: 13.5, delay: -9.7,  op: 0.50 },
+      { left: 96, top: 24, size: 5.0, blur: 0.0, anim: "moteDriftLeftUp",    dur: 12.2, delay: -4.9,  op: 0.50 },
+      { left: 8,  top: 34, size: 6.2, blur: 0.5, anim: "moteLazyHover",      dur: 15.9, delay: -11.3, op: 0.44 },
+      { left: 32, top: 90, size: 4.7, blur: 0.0, anim: "moteSwirlFloat",     dur: 11.8, delay: -2.2,  op: 0.52 },
+      { left: 56, top: 48, size: 5.1, blur: 0.2, anim: "moteDriftRightWave", dur: 14.5, delay: -6.8,  op: 0.50 },
+      { left: 85, top: 90, size: 4.8, blur: 0.0, anim: "moteDriftLeftUp",    dur: 10.4, delay: -1.4,  op: 0.54 }
+    ];
+
+    const PM_GRADE_MOTE_CONFIG = {
+      "pm-moderate": { count: 15, colors: ["#559664", "#ffffff", "#6fb37f"], opScale: 0.90 },
+      "pm-bad":      { count: 30, colors: ["#945611", "#b56e1d", "#7c450a"], opScale: 1.05 },
+      "pm-very-bad": { count: 45, colors: ["#f5d6a6", "#e0a968", "#fff0d6"], opScale: 1.22 }
+    };
+
+    let lastRenderedPmMoteGrade = undefined;
+
+    function renderPmOrganicMotes(gradeClass) {
+      const field = document.getElementById("pmOrganicField");
+      if (!field) return;
+
+      const normalizedGrade = PM_GRADE_MOTE_CONFIG[gradeClass] ? gradeClass : null;
+      if (lastRenderedPmMoteGrade === normalizedGrade) return;
+      lastRenderedPmMoteGrade = normalizedGrade;
+
+      field.innerHTML = "";
+      if (!normalizedGrade) return;
+
+      const cfg = PM_GRADE_MOTE_CONFIG[normalizedGrade];
+      PM_ORGANIC_MOTES.slice(0, cfg.count).forEach((mote, idx) => {
+        const el = document.createElement("span");
+        el.className = "pm-mote";
+        el.style.left = mote.left + "%";
+        el.style.top = mote.top + "%";
+        el.style.width = mote.size + "px";
+        el.style.height = mote.size + "px";
+        el.style.background = cfg.colors[idx % cfg.colors.length];
+        el.style.filter = mote.blur > 0 ? "blur(" + mote.blur + "px)" : "none";
+        el.style.setProperty("--mote-op", Math.min(0.68, mote.op * cfg.opScale).toFixed(2));
+        el.style.animation =
+          mote.anim + " " + mote.dur + "s ease-in-out " + mote.delay + "s infinite";
+        field.appendChild(el);
+      });
     }
 
     // =========================================================
-    // 장치 상태 갱신 & 원격 제어 명령 전송
+    // 장치 상태 표시 및 원격 제어 (창문 1~3 · 선풍기 · 가습기)
     // =========================================================
+    function parseDeviceBoolean(rawValue) {
+      if (rawValue === true || rawValue === 1) return true;
+      if (rawValue === false || rawValue === 0) return false;
+      if (rawValue === null || rawValue === undefined) return null;
+      const normalized = String(rawValue).trim().toLowerCase();
+      if (["true", "1", "on", "open", "opened", "켜짐", "열림"].includes(normalized)) return true;
+      if (["false", "0", "off", "close", "closed", "꺼짐", "닫힘"].includes(normalized)) return false;
+      return null;
+    }
 
-    // 창문 3개의 요약 배지 및 '전체 열기 / 전체 닫기' 버튼 활성 상태를 갱신합니다.
     function updateWindowGroupSummary() {
       const summaryEl = document.getElementById("windowGroupSummary");
-      const openAllBtn = document.getElementById("windowAllOpenButton");
-      const closeAllBtn = document.getElementById("windowAllCloseButton");
-      if (!summaryEl || !openAllBtn || !closeAllBtn) return;
+      const allOpenBtn = document.getElementById("windowAllOpenButton");
+      const allCloseBtn = document.getElementById("windowAllCloseButton");
+      if (!summaryEl) return;
 
-      const connectedStates = WINDOW_KEYS
-        .map(key => windowStates[key])
-        .filter(state => state !== null);
+      const values = WINDOW_KEYS.map(key => windowStates[key]);
+      const connected = values.filter(v => v !== null);
 
-      summaryEl.classList.remove("summary-open", "summary-closed", "summary-mixed");
-
-      if (connectedStates.length === 0) {
-        summaryEl.textContent = "연결 대기";
-        openAllBtn.disabled = true;
-        closeAllBtn.disabled = true;
+      if (connected.length === 0) {
+        summaryEl.textContent = "확인 중";
+        applyExclusiveClass(summaryEl, ["summary-open", "summary-closed", "summary-mixed"], null);
+        if (allOpenBtn) allOpenBtn.disabled = true;
+        if (allCloseBtn) allCloseBtn.disabled = true;
         return;
       }
 
-      const openCount = connectedStates.filter(state => state === true).length;
-      const closedCount = connectedStates.length - openCount;
-      const allOpen = openCount === connectedStates.length;
-      const allClosed = openCount === 0;
+      const openCount = connected.filter(v => v === true).length;
+      const closedCount = connected.length - openCount;
 
-      if (allOpen) {
+      if (openCount === connected.length) {
         summaryEl.textContent = "모두 열림";
-        summaryEl.classList.add("summary-open");
-      } else if (allClosed) {
+        applyExclusiveClass(summaryEl, ["summary-open", "summary-closed", "summary-mixed"], "summary-open");
+      } else if (closedCount === connected.length) {
         summaryEl.textContent = "모두 닫힘";
-        summaryEl.classList.add("summary-closed");
+        applyExclusiveClass(summaryEl, ["summary-open", "summary-closed", "summary-mixed"], "summary-closed");
       } else {
         summaryEl.textContent = openCount + "개 열림 · " + closedCount + "개 닫힘";
-        summaryEl.classList.add("summary-mixed");
+        applyExclusiveClass(summaryEl, ["summary-open", "summary-closed", "summary-mixed"], "summary-mixed");
       }
 
-      openAllBtn.disabled = allOpen;
-      closeAllBtn.disabled = allClosed;
+      if (allOpenBtn) allOpenBtn.disabled = openCount === connected.length;
+      if (allCloseBtn) allCloseBtn.disabled = closedCount === connected.length;
     }
 
-    function updateDeviceDisplay(device, value, connected = true) {
+    function updateDeviceDisplay(device, rawValue, hasData) {
       const isWindow = WINDOW_KEYS.includes(device);
       const card = document.getElementById(device + "Card");
-      const valueElement = document.getElementById(device);
-      const onButton = document.getElementById(isWindow ? device + "OpenButton" : device + "OnButton");
-      const offButton = document.getElementById(isWindow ? device + "CloseButton" : device + "OffButton");
-      if (!card || !valueElement || !onButton || !offButton) return;
+      const valueEl = document.getElementById(device);
+      const onBtn = document.getElementById(device + (isWindow ? "OpenButton" : "OnButton"));
+      const offBtn = document.getElementById(device + (isWindow ? "CloseButton" : "OffButton"));
 
-      const normalized = value === null || value === undefined
-        ? ""
-        : String(value).trim().toLowerCase();
+      const parsedState = hasData ? parseDeviceBoolean(rawValue) : null;
 
-      const onValues = ["on", "true", "1", "켜짐", "작동 중", "작동중", "운전", "running", "open", "opened", "열림"];
-      const offValues = ["off", "false", "0", "꺼짐", "정지", "중지", "stopped", "closed", "close", "닫힘"];
-      const isOn = onValues.includes(normalized);
-      const isOff = offValues.includes(normalized);
-
-      const nextClass = (!connected || (!isOn && !isOff))
-        ? "device-unknown"
-        : (isOn ? "device-on" : "device-off");
-
-      applyExclusiveClass(card, ["device-on", "device-off", "device-unknown"], nextClass);
-
-      if (nextClass === "device-unknown") {
-        valueElement.textContent = "";
-        onButton.disabled = true;
-        offButton.disabled = true;
-        if (isWindow) windowStates[device] = null;
-      } else if (nextClass === "device-on") {
-        valueElement.textContent = isWindow ? "열림" : "켜짐";
-        onButton.disabled = true;
-        offButton.disabled = false;
-        if (isWindow) windowStates[device] = true;
-      } else {
-        valueElement.textContent = isWindow ? "닫힘" : "꺼짐";
-        onButton.disabled = false;
-        offButton.disabled = true;
-        if (isWindow) windowStates[device] = false;
+      if (parsedState === null) {
+        applyExclusiveClass(card, ["device-on", "device-off", "device-unknown"], "device-unknown");
+        if (valueEl) valueEl.textContent = "";
+        if (onBtn) onBtn.disabled = true;
+        if (offBtn) offBtn.disabled = true;
+        if (isWindow) {
+          windowStates[device] = null;
+          updateWindowGroupSummary();
+        }
+        return;
       }
 
+      applyExclusiveClass(
+        card,
+        ["device-on", "device-off", "device-unknown"],
+        parsedState ? "device-on" : "device-off"
+      );
+
+      if (valueEl) {
+        valueEl.textContent = isWindow
+          ? (parsedState ? "열림" : "닫힘")
+          : (parsedState ? "켜짐" : "꺼짐");
+      }
+      if (onBtn) onBtn.disabled = parsedState;
+      if (offBtn) offBtn.disabled = !parsedState;
+
       if (isWindow) {
+        windowStates[device] = parsedState;
         updateWindowGroupSummary();
       }
     }
 
-    // 가습기/선풍기 원격 제어 명령 전송
+    // 선풍기·가습기 원격 제어 명령 전송
     async function sendDeviceCommand(device, command) {
-      const allowedDevices = ["humidifier", "fan"];
-      if (!allowedDevices.includes(device)) return;
+      if (device !== "fan" && device !== "humidifier") return;
       if (command !== "on" && command !== "off") return;
 
       const requestedButton = document.getElementById(
@@ -2936,7 +3451,7 @@
           throw new Error("Firebase 명령 전송 실패: " + response.status);
         }
       } catch (error) {
-        console.error(DEVICE_LABELS[device] + " 명령 전송 실패:", error);
+        console.error((DEVICE_LABELS[device] || device) + " 명령 전송 실패:", error);
       }
     }
 
