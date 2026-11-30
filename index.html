@@ -552,12 +552,13 @@
     }
 
     /* =========================================================
-       동적 배경 공통 레이어 (센서 4종 + 자동설정 + 장치)
+       동적 배경 공통 레이어 (센서 5종 + 자동설정 + 장치)
     ========================================================= */
     #tempCard,
     #humidityCard,
     #rainCard,
     #pm25Card,
+    #gasCard,
     #autoControlCard,
     .window-sub-card,
     #fanCard,
@@ -572,6 +573,7 @@
     #humidityCard > *,
     #rainCard > *,
     #pm25Card > :not(.pm-organic-field),
+    #gasCard > *,
     #autoControlCard > *,
     .window-sub-card > *,
     #fanCard > *,
@@ -633,6 +635,8 @@
     #rainCard::after,
     #pm25Card::before,
     #pm25Card::after,
+    #gasCard::before,
+    #gasCard::after,
     #autoControlCard::before,
     #autoControlCard::after,
     .window-sub-card::before,
@@ -1080,6 +1084,125 @@
       border-radius: 50%;
       will-change: transform, opacity;
       pointer-events: none;
+    }
+
+    /* ================= 내부 유해가스 카드 (#gasCard) ================= */
+
+    /* 유해가스 - 안전 (0~250 ppm): 청정 에메랄드 민트 + 3D 육각 방패 + 스캔 빛 */
+    #gasCard.gas-safe {
+      border-color: #86efac;
+      background:
+        radial-gradient(circle at 84% 22%, rgba(255, 255, 255, 0.82) 0%, transparent 52%),
+        linear-gradient(140deg, #dcfce7 0%, #bbf7d0 55%, #e6fffa 100%);
+    }
+
+    #gasCard.gas-safe h3,
+    #gasCard.gas-safe .sensor-state { color: #166534; }
+    #gasCard.gas-safe .value { color: #064e3b; }
+    #gasCard.gas-safe .unit { color: #15803d; }
+
+    #gasCard.gas-safe::before {
+      content: none;
+    }
+
+    #gasCard.gas-safe::after {
+      z-index: 2;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 42%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.45) 50%, transparent 100%);
+      transform: translateX(-140%);
+      animation: gasSafetyScanSweep 5.6s ease-in-out infinite;
+    }
+
+    /* 유해가스 - 주의 (251~500 ppm · D안): 비비드 골드 + 상·하단 경고 테이프 + 유리 균열 */
+    #gasCard.gas-caution {
+      border-color: #f59e0b;
+      background:
+        radial-gradient(circle at 80% 46%, rgba(255, 255, 255, 0.68) 0%, transparent 58%),
+        linear-gradient(145deg, #fde68a 0%, #fcd34d 54%, #f59e0b 100%);
+    }
+
+    #gasCard.gas-caution h3,
+    #gasCard.gas-caution .sensor-state { color: #633806; }
+    #gasCard.gas-caution .value { color: #3b1f02; }
+    #gasCard.gas-caution .unit { color: #78350f; }
+
+    #gasCard.gas-caution::before {
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 7px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #d97706 0px, #d97706 10px,
+        #18181b 10px, #18181b 18px
+      );
+      background-size: 25.46px 100%;
+      opacity: 0.94;
+      animation: gasTapeSlideRight 1.6s linear infinite;
+    }
+
+    #gasCard.gas-caution::after {
+      z-index: 2;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 7px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #d97706 0px, #d97706 10px,
+        #18181b 10px, #18181b 18px
+      );
+      background-size: 25.46px 100%;
+      opacity: 0.94;
+      animation: gasTapeSlideLeft 1.6s linear infinite;
+    }
+
+    /* 유해가스 - 위험 (501+ ppm · D안): 트루 레드 + 상·하단 경고 테이프 + 전면 파쇄 유리 */
+    #gasCard.gas-danger {
+      border-color: #b91c1c;
+      background:
+        radial-gradient(circle at 78% 54%, rgba(254, 226, 226, 0.38) 0%, transparent 56%),
+        linear-gradient(148deg, #ef4444 0%, #dc2626 52%, #b91c1c 100%);
+      animation: gasDangerBorderGlow 3.2s ease-in-out infinite;
+    }
+
+    #gasCard.gas-danger h3,
+    #gasCard.gas-danger .sensor-state { color: #ffffff; text-shadow: 0 1px 4px rgba(30, 5, 5, 0.72); }
+    #gasCard.gas-danger .value { color: #ffffff; text-shadow: 0 2px 10px rgba(30, 5, 5, 0.82); }
+    #gasCard.gas-danger .unit { color: #ffffff; }
+
+    #gasCard.gas-danger::before {
+      z-index: 2;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626 0px, #dc2626 10px,
+        #09090b 10px, #09090b 18px
+      );
+      background-size: 25.46px 100%;
+      animation: gasTapeSlideRight 1.05s linear infinite;
+    }
+
+    #gasCard.gas-danger::after {
+      z-index: 2;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 8px;
+      background: repeating-linear-gradient(
+        -45deg,
+        #dc2626 0px, #dc2626 10px,
+        #09090b 10px, #09090b 18px
+      );
+      background-size: 25.46px 100%;
+      animation: gasTapeSlideLeft 1.05s linear infinite;
     }
 
     /* ================= 전체 자동설정 카드 (#autoControlCard) ================= */
@@ -1733,6 +1856,29 @@
       to   { transform: translate3d(0, -110px, 0); }
     }
 
+    @keyframes gasSafetyScanSweep {
+      0%   { transform: translateX(-140%); opacity: 0; }
+      18%  { opacity: 1; }
+      55%  { transform: translateX(320%); opacity: 1; }
+      68%  { opacity: 0; }
+      100% { transform: translateX(320%); opacity: 0; }
+    }
+
+    @keyframes gasTapeSlideRight {
+      from { background-position: 0 0; }
+      to   { background-position: 25.46px 0; }
+    }
+
+    @keyframes gasTapeSlideLeft {
+      from { background-position: 25.46px 0; }
+      to   { background-position: 0 0; }
+    }
+
+    @keyframes gasDangerBorderGlow {
+      0%, 100% { box-shadow: 0 2px 12px rgba(153, 27, 27, 0.38); }
+      50%      { box-shadow: 0 0 20px rgba(220, 38, 38, 0.54); }
+    }
+
     /* =========================================================
        위치 공유 · 지도 · 상태 메시지 · 인앱 대화상자
     ========================================================= */
@@ -1957,9 +2103,14 @@
         </div>
 
         <!-- 내부 유해가스 카드 -->
-        <div class="card">
-          <h3>내부 유해가스</h3>
-          <div class="value"><span id="gas">--</span></div>
+        <div class="card" id="gasCard">
+          <span class="card-bg-layer" id="gasBgLayer" aria-hidden="true"></span>
+          <span class="card-gauge-layer" id="gasGaugeLayer" aria-hidden="true"></span>
+          <div class="sensor-card-header">
+            <h3>내부 유해가스</h3>
+            <span class="sensor-state" id="gasStateText"></span>
+          </div>
+          <div class="value"><span id="gas">--</span><span class="unit"> ppm</span></div>
         </div>
       </div>
     </div>
@@ -2744,7 +2895,8 @@
     let lastRenderedHumGauge = undefined;
     let lastRenderedRainGauge = undefined;
     let lastRenderedPmGauge = undefined;
-
+    let lastRenderedGasBgState = undefined;
+    let lastRenderedGasGauge = undefined;
     function polarToCartesian(cx, cy, r, angleDeg) {
       const rad = (angleDeg - 90) * Math.PI / 180;
       return {
@@ -2998,31 +3150,443 @@
       return buildGaugeSvg({ ...p, ratio, iconSvg });
     }
 
-    function buildOrganicTumbleweed(scale, tone) {
-      const dark = tone === "back" ? "#a87e41" : "#8b6228";
-      const mid  = tone === "back" ? "#bf9657" : "#a97b3a";
-      const lite = tone === "back" ? "#d6b277" : "#cfa15d";
+    function buildGasGauge(gasVal) {
+      const num = Number(gasVal);
+      const ratio = Math.min(1, Math.max(0, num / 750));
+
+      let p;
+      let iconSvg;
+      if (num <= 250) {
+        // 안전 (0~250 ppm): 청정 에메랄드 + 방패 체크 아이콘
+        p = {
+          glowCenter: "#ffffff", glowEdge: "#6ee7b7", glowOpacity: 0.68,
+          trackColor: "#ffffff", trackOpacity: 0.62,
+          arcColor: "#10b981", arcOpacity: 0.78, zoneStart: 0, zoneEnd: Math.max(0.08, ratio),
+          tickColor: "#059669", dotFill: "#059669", dotStroke: "#ffffff"
+        };
+        iconSvg = `
+          <path d="M 0 -12 L 9.5 -8 V 1 C 9.5 7 5 11.2 0 13 C -5 11.2 -9.5 7 -9.5 1 V -8 Z"
+            fill="#ffffff" fill-opacity="0.86" stroke="#059669" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M -3.8 0.5 L -1 3.4 L 4.4 -2.4"
+            fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        `;
+      } else if (num <= 500) {
+        // 주의 (251~500 ppm · D안): 비비드 골드 + 경고 삼각형 아이콘
+        p = {
+          glowCenter: "#ffffff", glowEdge: "#f59e0b", glowOpacity: 0.48,
+          trackColor: "#451a03", trackOpacity: 0.24,
+          arcColor: "#b45309", arcOpacity: 0.88, zoneStart: 0, zoneEnd: ratio,
+          tickColor: "#78350f", dotFill: "#451a03", dotStroke: "#ffffff"
+        };
+        iconSvg = `
+          <path d="M 0 -11.5 L 11.4 9.2 H -11.4 Z"
+            fill="#ffffff" fill-opacity="0.90" stroke="#b45309" stroke-width="1.7" stroke-linejoin="round" />
+          <line x1="0" y1="-4.5" x2="0" y2="2.4" stroke="#451a03" stroke-width="2.1" stroke-linecap="round" />
+          <circle cx="0" cy="6.2" r="1.35" fill="#451a03" />
+        `;
+      } else {
+        // 위험 (501+ ppm · D안): 트루 레드 + 방독면 아이콘
+        p = {
+          glowCenter: "#ffffff", glowEdge: "#fca5a5", glowOpacity: 0.26,
+          trackColor: "#2b0303", trackOpacity: 0.38,
+          arcColor: "#ffffff", arcOpacity: 0.92, zoneStart: 0, zoneEnd: ratio,
+          tickColor: "#fecaca", dotFill: "#18181b", dotStroke: "#ffffff"
+        };
+        iconSvg = `
+          <path d="M -8.5 -5.5 C -8.5 -10.5, 8.5 -10.5, 8.5 -5.5 L 9.5 2.5 C 9.5 7.5, 4.5 10.5, 0 11.2 C -4.5 10.5, -9.5 7.5, -9.5 2.5 Z"
+            fill="#18181b" fill-opacity="0.94" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round" />
+          <ellipse cx="-3.6" cy="-3.2" rx="2.7" ry="2.1" fill="#dc2626" fill-opacity="0.92" />
+          <ellipse cx="3.6" cy="-3.2" rx="2.7" ry="2.1" fill="#dc2626" fill-opacity="0.92" />
+          <circle cx="0" cy="4.2" r="3.4" fill="#09090b" stroke="#ffffff" stroke-width="1.3" />
+          <circle cx="0" cy="4.2" r="1.2" fill="#dc2626" />
+          <rect x="-11.5" y="1.2" width="2.8" height="5.2" rx="1" fill="#27272a" stroke="#ffffff" stroke-width="1" />
+          <rect x="8.7" y="1.2" width="2.8" height="5.2" rx="1" fill="#27272a" stroke="#ffffff" stroke-width="1" />
+        `;
+      }
+      return buildGaugeSvg({ ...p, ratio, iconSvg });
+    }
+
+    // 유해가스 카드 전용 3D 입체 육각 타일 + 단계별 유리 균열 배경 SVG (D안)
+    function gasHashRand(a, b, seed) {
+      const x = Math.sin(a * 127.1 + b * 311.7 + seed * 74.7) * 43758.5453123;
+      return x - Math.floor(x);
+    }
+
+    function gasPtsToStr(pts) {
+      return pts.map(p => `${(+p.x).toFixed(2)},${(+p.y).toFixed(2)}`).join(" ");
+    }
+
+    function gasPolyCentroid(pts) {
+      let sx = 0, sy = 0;
+      pts.forEach(p => { sx += p.x; sy += p.y; });
+      return { x: sx / pts.length, y: sy / pts.length };
+    }
+
+    function gasInsetPolygon(pts, amount) {
+      const c = gasPolyCentroid(pts);
+      return pts.map(p => {
+        const dx = c.x - p.x;
+        const dy = c.y - p.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1e-6) return { x: p.x, y: p.y };
+        const t = Math.min(0.45, amount / len);
+        return { x: p.x + dx * t, y: p.y + dy * t };
+      });
+    }
+
+    function gasHexVertices(cx, cy, r) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 3) * i;
+        pts.push({ x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
+      }
+      return pts;
+    }
+
+    function renderGas3DHexagon(cx, cy, r, stage, uid, variation) {
+      const outer = gasHexVertices(cx, cy, r - 0.5);
+      const inner = gasInsetPolygon(outer, 2.6);
+      const shadowPts = outer.map(p => ({ x: p.x + 1.0, y: p.y + 1.2 }));
+
+      let faceGrad = `url(#${uid}SafeFace)`;
+      let innerGrad = `url(#${uid}SafeInner)`;
+      let strokeCol = "#059669", strokeOp = 0.13;
+      let shadowCol = "#065f46", shadowOp = 0.08;
+      let hiCol = "#ffffff", hiOp = 0.28;
+
+      if (stage === "caution") {
+        faceGrad = `url(#${uid}CautFace)`;
+        innerGrad = `url(#${uid}CautInner)`;
+        strokeCol = "#451a03"; strokeOp = 0.14;
+        shadowCol = "#290f02"; shadowOp = 0.10;
+        hiCol = "#fffbeb"; hiOp = 0.24;
+      } else if (stage === "danger") {
+        faceGrad = `url(#${uid}DangFace)`;
+        innerGrad = `url(#${uid}DangInner)`;
+        strokeCol = "#290404"; strokeOp = 0.16;
+        shadowCol = "#1a0202"; shadowOp = 0.14;
+        hiCol = "#fca5a5"; hiOp = 0.11;
+      }
+
+      const faceOp = (0.72 + variation * 0.24).toFixed(2);
+      return {
+        shadowSvg: `<polygon points="${gasPtsToStr(shadowPts)}" fill="${shadowCol}" fill-opacity="${shadowOp}" />`,
+        tileSvg: `
+          <g opacity="${faceOp}">
+            <polygon points="${gasPtsToStr(outer)}" fill="${faceGrad}" stroke="${strokeCol}" stroke-width="0.45" stroke-opacity="${strokeOp}" />
+            <polygon points="${gasPtsToStr(inner)}" fill="${innerGrad}" stroke="${hiCol}" stroke-width="0.45" stroke-opacity="${hiOp}" />
+            <polyline points="${gasPtsToStr([outer[3], outer[4], outer[5]])}" fill="none" stroke="${hiCol}" stroke-width="0.6" stroke-opacity="${hiOp}" stroke-linecap="round" />
+          </g>
+        `
+      };
+    }
+
+    function buildGasShatterGlassSvg(stage, uid) {
+      const isDanger = stage === "danger";
+      const cx = 156, cy = 48;
+      const numPrimaryRays = 26;
+
+      function traceRayPoints(startX, startY, angle, startDist, endDist, seedBase, jaggedAmp) {
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        const pts = [[+startX.toFixed(2), +startY.toFixed(2)]];
+        let lateral = 0;
+        for (let d = startDist + 14; d <= endDist; d += 14) {
+          lateral += (gasHashRand(seedBase, d, 19) - 0.5) * (d < 26 ? 1.1 : jaggedAmp);
+          pts.push([+(startX + dx * d - dy * lateral).toFixed(2), +(startY + dy * d + dx * lateral).toFixed(2)]);
+        }
+        return pts;
+      }
+
+      const allRays = [];
+      for (let i = 0; i < numPrimaryRays; i++) {
+        const isCautionRay = (i % 2 === 0) || (i === 5) || (i === 19);
+        if (!isDanger && !isCautionRay) continue;
+
+        const baseAngle = (i / numPrimaryRays) * Math.PI * 2;
+        const angle = baseAngle + (gasHashRand(i, 11, 3) - 0.5) * (isDanger ? 0.10 : 0.14);
+        const cautionReach = (i % 4 === 0 || i === 14 || i === 22)
+          ? 196 + gasHashRand(i, 41, 2) * 32
+          : 112 + gasHashRand(i, 43, 5) * 56;
+        const maxEndDist = isDanger ? 224 : cautionReach;
+        const pts = traceRayPoints(cx, cy, angle, 0, maxEndDist, i * 17 + 1, isDanger ? 2.3 : 3.1);
+        allRays.push({ angle, startDist: 0, endDist: maxEndDist, pts, isPrimary: true });
+
+        if (!isDanger && (i === 0 || i === 4 || i === 10 || i === 16 || i === 22)) {
+          const dFork = 42 + gasHashRand(i, 29, 7) * 26;
+          const idxFork = Math.min(pts.length - 2, Math.max(2, Math.floor(dFork / 14)));
+          const [bx, by] = pts[idxFork];
+          const sign = (i % 4 === 0) ? 1 : -1;
+          const angFork = angle + sign * (0.20 + gasHashRand(i, 37, 5) * 0.09);
+          allRays.push({ angle: angFork, startDist: dFork, endDist: 210, pts: traceRayPoints(bx, by, angFork, dFork, 210, i * 31 + 9, 3.3), isPrimary: false });
+        }
+
+        if (isDanger) {
+          const d1 = 34 + gasHashRand(i, 29, 7) * 22;
+          const idx1 = Math.min(pts.length - 2, Math.max(2, Math.floor(d1 / 14)));
+          const [bx1, by1] = pts[idx1];
+          const sign1 = (i % 2 === 0) ? 1 : -1;
+          const ang1 = angle + sign1 * (0.12 + gasHashRand(i, 37, 5) * 0.05);
+          allRays.push({ angle: ang1, startDist: d1, endDist: 224, pts: traceRayPoints(bx1, by1, ang1, d1, 224, i * 31 + 9, 2.3), isPrimary: false });
+
+          if (i % 2 === 0) {
+            const d2 = 86 + gasHashRand(i, 53, 11) * 28;
+            const idx2 = Math.min(pts.length - 2, Math.max(4, Math.floor(d2 / 14)));
+            const [bx2, by2] = pts[idx2];
+            const ang2 = angle - sign1 * (0.09 + gasHashRand(i, 59, 13) * 0.05);
+            allRays.push({ angle: ang2, startDist: d2, endDist: 224, pts: traceRayPoints(bx2, by2, ang2, d2, 224, i * 43 + 17, 2.3), isPrimary: false });
+          }
+        }
+      }
+
+      function pointOnRayAtRadius(rayPts, targetR) {
+        for (let k = 0; k < rayPts.length - 1; k++) {
+          const [x1, y1] = rayPts[k];
+          const [x2, y2] = rayPts[k + 1];
+          const d1 = Math.hypot(x1 - cx, y1 - cy);
+          const d2 = Math.hypot(x2 - cx, y2 - cy);
+          if ((d1 <= targetR && d2 >= targetR) || (d2 <= targetR && d1 >= targetR)) {
+            const span = d2 - d1;
+            const t = Math.abs(span) > 1e-6 ? (targetR - d1) / span : 0;
+            return [+(x1 + (x2 - x1) * t).toFixed(2), +(y1 + (y2 - y1) * t).toFixed(2)];
+          }
+        }
+        return null;
+      }
+
+      const darkLines = [];
+      const glassBevelLines = [];
+      const glassFacetPolys = [];
+      const darkChippedVoids = [];
+
+      allRays.forEach((ray, i) => {
+        if (ray.pts.length < 2) return;
+        const ptsStr = ray.pts.map(p => `${p[0]},${p[1]}`).join(" ");
+        const bevelPtsStr = ray.pts.map(p => `${+(p[0] + 0.85).toFixed(2)},${+(p[1] + 0.7).toFixed(2)}`).join(" ");
+        const heavy = ray.isPrimary && i % 2 === 0;
+
+        glassBevelLines.push(`<polyline points="${bevelPtsStr}" fill="none" stroke="#ffffff" stroke-width="${heavy ? 1.35 : 1.0}" stroke-opacity="${isDanger ? (heavy ? 0.62 : 0.45) : (heavy ? 0.44 : 0.30)}" stroke-linecap="round" stroke-linejoin="round" />`);
+        darkLines.push(`<polyline points="${ptsStr}" fill="none" stroke="#09090b" stroke-width="${heavy ? 1.45 : 1.05}" stroke-opacity="${heavy ? 0.90 : 0.78}" stroke-linecap="round" stroke-linejoin="round" />`);
+      });
+
+      const allRingRadii = isDanger
+        ? [10, 18, 27, 37, 48, 60, 73, 87, 102, 118, 135, 153, 172, 192, 214]
+        : [22, 46, 74, 106, 142, 180];
+      const maxRingCount = allRingRadii.length;
+
+      for (let rIdx = 0; rIdx < maxRingCount; rIdx++) {
+        const baseR = allRingRadii[rIdx];
+        const activeAtRing = allRays
+          .filter(ray => ray.startDist <= baseR - 3 && ray.endDist >= baseR + 2)
+          .map(ray => {
+            const sample = pointOnRayAtRadius(ray.pts, baseR);
+            const curAngle = sample ? Math.atan2(sample[1] - cy, sample[0] - cx) : ray.angle;
+            return { ray, curAngle };
+          })
+          .sort((a, b) => a.curAngle - b.curAngle);
+
+        const count = activeAtRing.length;
+        for (let i = 0; i < count; i++) {
+          const itemA = activeAtRing[i];
+          const itemB = activeAtRing[(i + 1) % count];
+          let angleDiff = itemB.curAngle - itemA.curAngle;
+          if (angleDiff < 0) angleDiff += Math.PI * 2;
+          if (!isDanger && (angleDiff > 1.15 || gasHashRand(i, rIdx, 97) > 0.62)) continue;
+
+          const stepJitter = (gasHashRand(i, rIdx, 31) - 0.5) * (baseR * (isDanger ? 0.16 : 0.28));
+          const tiltJitter = (gasHashRand(i, rIdx, 47) - 0.5) * (baseR * (isDanger ? 0.10 : 0.22));
+          const pA = pointOnRayAtRadius(itemA.ray.pts, Math.max(6, baseR + stepJitter));
+          const pB = pointOnRayAtRadius(itemB.ray.pts, Math.max(6, baseR + stepJitter + tiltJitter));
+          if (!pA || !pB) continue;
+
+          glassBevelLines.push(`<polyline points="${+(pA[0] + 0.75).toFixed(2)},${+(pA[1] + 0.65).toFixed(2)} ${+(pB[0] + 0.75).toFixed(2)},${+(pB[1] + 0.65).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="1.05" stroke-opacity="${isDanger ? 0.52 : 0.36}" stroke-linecap="round" />`);
+          darkLines.push(`<polyline points="${pA[0]},${pA[1]} ${pB[0]},${pB[1]}" fill="none" stroke="#09090b" stroke-width="0.92" stroke-opacity="0.78" stroke-linecap="round" />`);
+
+          if (rIdx >= 1 && rIdx < maxRingCount - 1) {
+            const nextR = allRingRadii[rIdx + 1];
+            const pA2 = pointOnRayAtRadius(itemA.ray.pts, nextR + stepJitter * 0.65);
+            const pB2 = pointOnRayAtRadius(itemB.ray.pts, nextR + stepJitter * 0.65);
+
+            if (pA2 && pB2) {
+              const cellRoll = gasHashRand(i, rIdx, 71);
+              const splitRoll = gasHashRand(i, rIdx, 83);
+              const hasDiagSplit = (isDanger && rIdx >= 4 && cellRoll > 0.58) || (!isDanger && rIdx <= 3 && cellRoll > 0.76);
+
+              if (hasDiagSplit) {
+                darkLines.push(`<line x1="${pA[0]}" y1="${pA[1]}" x2="${pB2[0]}" y2="${pB2[1]}" stroke="#09090b" stroke-width="0.75" stroke-opacity="0.7" />`);
+                glassBevelLines.push(`<line x1="${+(pA[0] + 0.6).toFixed(2)}" y1="${+(pA[1] + 0.5).toFixed(2)}" x2="${+(pB2[0] + 0.6).toFixed(2)}" y2="${+(pB2[1] + 0.5).toFixed(2)}" stroke="#ffffff" stroke-width="0.75" stroke-opacity="0.4" />`);
+              }
+
+              const subPolys = hasDiagSplit
+                ? [`${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]}`, `${pA[0]},${pA[1]} ${pB2[0]},${pB2[1]} ${pA2[0]},${pA2[1]}`]
+                : [`${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]} ${pA2[0]},${pA2[1]}`];
+
+              subPolys.forEach((polyPts, subIdx) => {
+                const frostRoll = gasHashRand(i * 3 + subIdx, rIdx, 91);
+                const frostThreshold = isDanger ? 0.38 : 0.22;
+                if (frostRoll < frostThreshold && (isDanger || rIdx >= 1)) {
+                  const intensity = gasHashRand(i * 5 + subIdx, rIdx, 107);
+                  const whiteOp = isDanger
+                    ? (0.12 + Math.pow(intensity, 1.35) * 0.44).toFixed(2)
+                    : (0.10 + Math.pow(intensity, 1.3) * 0.28).toFixed(2);
+                  const edgeOp = isDanger
+                    ? (0.18 + intensity * 0.36).toFixed(2)
+                    : (0.14 + intensity * 0.24).toFixed(2);
+                  glassFacetPolys.push(`<polygon points="${polyPts}" fill="#ffffff" fill-opacity="${whiteOp}" stroke="#ffffff" stroke-width="0.55" stroke-opacity="${edgeOp}" />`);
+                }
+              });
+
+              if (cellRoll > 0.91 && rIdx >= 2 && rIdx <= 6 && (i + rIdx) % 3 === 0 && splitRoll > 0.35) {
+                if (isDanger) {
+                  darkChippedVoids.push(`<polygon points="${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]}" fill="#09090b" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.55" stroke-opacity="0.65" />`);
+                } else if (rIdx === 2 && i === 3) {
+                  const chipTri = gasInsetPolygon([{ x: pA[0], y: pA[1] }, { x: pB[0], y: pB[1] }, { x: pB2[0], y: pB2[1] }], 0.5);
+                  darkChippedVoids.push(`<polygon points="${gasPtsToStr(chipTri)}" fill="#09090b" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.55" />`);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      let centerCoreSvg = "";
+      if (isDanger) {
+        const ringRadiiList = [4.8, 8.8, 12.6];
+        const segs = 14;
+        const polys = [];
+        for (let cIdx = 0; cIdx < ringRadiiList.length - 1; cIdx++) {
+          const rIn = ringRadiiList[cIdx];
+          const rOut = ringRadiiList[cIdx + 1];
+          for (let k = 0; k < segs; k++) {
+            const a1 = (k / segs) * Math.PI * 2;
+            const a2 = ((k + 1) / segs) * Math.PI * 2;
+            const j1 = rOut + (gasHashRand(k, cIdx, 13) - 0.5) * (rOut * 0.22);
+            const j2 = rOut + (gasHashRand(k + 1, cIdx, 13) - 0.5) * (rOut * 0.22);
+            const p1 = `${(cx + Math.cos(a1) * rIn).toFixed(2)},${(cy + Math.sin(a1) * rIn).toFixed(2)}`;
+            const p2 = `${(cx + Math.cos(a1) * j1).toFixed(2)},${(cy + Math.sin(a1) * j1).toFixed(2)}`;
+            const p3 = `${(cx + Math.cos(a2) * j2).toFixed(2)},${(cy + Math.sin(a2) * j2).toFixed(2)}`;
+            const p4 = `${(cx + Math.cos(a2) * rIn).toFixed(2)},${(cy + Math.sin(a2) * rIn).toFixed(2)}`;
+            const fillOp = (0.18 + gasHashRand(k, cIdx, 29) * 0.30).toFixed(2);
+            polys.push(`<polygon points="${p1} ${p2} ${p3} ${p4}" fill="#ffffff" fill-opacity="${fillOp}" stroke="#09090b" stroke-width="0.65" stroke-opacity="0.76" />`);
+          }
+        }
+        centerCoreSvg = polys.join("");
+      }
+
+      const holeScale = isDanger ? 1.0 : 0.5;
+      const centerHolePts = [];
+      for (let k = 0; k < 8; k++) {
+        const ang = (k / 8) * Math.PI * 2;
+        const rad = (2.8 + gasHashRand(k, 23, 11) * 1.9) * holeScale;
+        centerHolePts.push(`${(cx + Math.cos(ang) * rad).toFixed(2)},${(cy + Math.sin(ang) * rad).toFixed(2)}`);
+      }
+
       return `
-        <g transform="scale(${scale})">
-          <path d="M -11 -4 C -13 -11, -5 -15, 2 -13 C 9 -14, 15 -8, 13 -1 C 15 6, 9 13, 2 12 C -5 14, -13 9, -12 2 Z" fill="${mid}" opacity="0.34" />
-          <path d="M -8 -2 C -9 -8, -2 -11, 3 -9 C 9 -10, 11 -4, 9 1 C 10 7, 4 10, -2 8 C -7 9, -10 4, -8 -2 Z" fill="${dark}" opacity="0.28" />
-          <g fill="none" stroke-linecap="round">
-            <path d="M -12 1 C -13 -8, -4 -14, 5 -11 C 13 -8, 14 2, 8 9 C 2 14, -9 12, -12 3" stroke="${dark}" stroke-width="1.35" opacity="0.88" />
-            <path d="M -9 -7 C -1 -12, 9 -7, 11 2 C 11 9, 2 13, -6 9 C -11 6, -12 -2, -7 -8" stroke="${mid}" stroke-width="1.2" opacity="0.86" />
-            <path d="M -6 8 C -11 1, -7 -9, 1 -10 C 8 -10, 11 -1, 6 6 C 1 11, -7 9, -9 2" stroke="${lite}" stroke-width="1.05" opacity="0.78" />
-            <path d="M -8 -2 C -3 -6, 4 -5, 9 1" stroke="${dark}" stroke-width="1.1" opacity="0.8" />
-            <path d="M -7 4 C -1 1, 5 4, 8 -4" stroke="${mid}" stroke-width="1.05" opacity="0.78" />
-            <path d="M -2 -9 C -4 -2, 2 3, 1 10" stroke="${dark}" stroke-width="1.0" opacity="0.74" />
-            <path d="M 4 -8 C 0 -1, -4 2, -6 8" stroke="${lite}" stroke-width="0.95" opacity="0.72" />
-            <path d="M -10 -5 C -13 -7, -14 -4, -13 -1" stroke="${mid}" stroke-width="0.9" opacity="0.76" />
-            <path d="M 6 -10 C 10 -12, 13 -9, 12 -5" stroke="${dark}" stroke-width="0.9" opacity="0.74" />
-            <path d="M 11 4 C 13 7, 11 10, 7 10" stroke="${mid}" stroke-width="0.85" opacity="0.72" />
-            <path d="M -6 10 C -9 11, -12 8, -11 5" stroke="${lite}" stroke-width="0.85" opacity="0.7" />
-          </g>
-          <g fill="${dark}" opacity="0.62">
-            <circle cx="-5" cy="-5" r="1.0" /><circle cx="5" cy="-3" r="0.9" />
-            <circle cx="-2" cy="5" r="1.0" /><circle cx="6" cy="5" r="0.85" />
-          </g>
+        <g>
+          ${glassFacetPolys.join("")}
+          ${glassBevelLines.join("")}
+          ${darkLines.join("")}
+          ${darkChippedVoids.join("")}
+          ${isDanger ? `<circle cx="${cx}" cy="${cy}" r="15" fill="url(#${uid}ImpactGlow)" />` : ""}
+          ${centerCoreSvg}
+          <polygon points="${centerHolePts.join(" ")}" fill="#09090b" fill-opacity="0.92" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.88" />
+        </g>
+      `;
+    }
+
+    function buildGasBgSvg(stage) {
+      const uid = "ghx" + (sensorSvgUid++);
+      const r = 15.0;
+      const dx = r * 1.5;
+      const dy = r * Math.sqrt(3);
+
+      const defsSvg = `
+        <defs>
+          <linearGradient id="${uid}SafeFace" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
+            <stop offset="50%" stop-color="#6ee7b7" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#059669" stop-opacity="0.14" />
+          </linearGradient>
+          <linearGradient id="${uid}SafeInner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.36" />
+            <stop offset="100%" stop-color="#34d399" stop-opacity="0.10" />
+          </linearGradient>
+
+          <linearGradient id="${uid}CautFace" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.42" />
+            <stop offset="52%" stop-color="#fbbf24" stop-opacity="0.30" />
+            <stop offset="100%" stop-color="#b45309" stop-opacity="0.24" />
+          </linearGradient>
+          <linearGradient id="${uid}CautInner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fffbeb" stop-opacity="0.44" />
+            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0.22" />
+          </linearGradient>
+
+          <linearGradient id="${uid}DangFace" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fca5a5" stop-opacity="0.18" />
+            <stop offset="52%" stop-color="#ef4444" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#991b1b" stop-opacity="0.20" />
+          </linearGradient>
+          <linearGradient id="${uid}DangInner" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fca5a5" stop-opacity="0.14" />
+            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.15" />
+          </linearGradient>
+
+          <radialGradient id="${uid}ImpactGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58" />
+            <stop offset="45%" stop-color="#fecaca" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#dc2626" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+      `;
+
+      const shadowParts = [];
+      const tileParts = [];
+      for (let col = 0; col < 15; col++) {
+        for (let row = 0; row < 6; row++) {
+          const cx = +(col * dx + 4).toFixed(2);
+          const cy = +(row * dy + (col % 2 === 1 ? dy / 2 : 0) + 2).toFixed(2);
+          const variation = gasHashRand(col, row, 7);
+          const hex3d = renderGas3DHexagon(cx, cy, r, stage, uid, variation);
+          shadowParts.push(hex3d.shadowSvg);
+          tileParts.push(hex3d.tileSvg);
+        }
+      }
+
+      const cracksSvg = (stage === "caution" || stage === "danger")
+        ? buildGasShatterGlassSvg(stage, uid)
+        : "";
+
+      return `
+        <svg class="bg-svg" viewBox="0 0 280 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          ${defsSvg}
+          <g>${shadowParts.join("")}</g>
+          <g>${tileParts.join("")}</g>
+          ${cracksSvg}
+        </svg>
+      `;
+    }
+
+    function buildOrganicTumbleweed(scale = 1, depth = "front") {
+      const isFront = depth === "front";
+      const mainStroke = isFront ? "#7c5321" : "#9c7238";
+      const subStroke = isFront ? "#a17234" : "#b88f50";
+      const highlightStroke = isFront ? "#c79a56" : "#cfa86c";
+
+      return `
+        <g transform="scale(${scale})" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M -13 -3 C -12 -13, 2 -16, 11 -9 C 16 -3, 14 10, 4 13 C -7 15, -15 7, -13 -3 Z"
+            stroke="${mainStroke}" stroke-width="1.5" opacity="0.88" />
+          <path d="M -9 -10 C 1 -13, 12 -6, 11 4 C 9 12, -4 14, -10 6 C -14 0, -13 -7, -9 -10 Z"
+            stroke="${subStroke}" stroke-width="1.25" opacity="0.82" />
+          <path d="M -11 2 C -4 -9, 6 -11, 13 -1 M -10 -6 C -2 4, 4 10, 12 4 M -4 -13 C 3 -3, 2 7, -6 12"
+            stroke="${mainStroke}" stroke-width="1.2" opacity="0.84" />
+          <path d="M -6 10 C -8 0, 2 -9, 10 -7 M -12 -1 C -3 2, 5 -4, 9 9 M 3 -12 C -5 -4, -9 3, 2 11"
+            stroke="${highlightStroke}" stroke-width="1.05" opacity="0.78" />
+          <path d="M -14 -7 L -11 -4 M 12 -10 L 9 -7 M 14 2 L 10 1 M -12 9 L -8 7 M 5 14 L 3 10 M -2 -15 L 0 -11"
+            stroke="${mainStroke}" stroke-width="1.1" opacity="0.82" />
+          <circle cx="-3" cy="-2" r="1.1" fill="${mainStroke}" opacity="0.72" />
+          <circle cx="4" cy="3" r="1.0" fill="${subStroke}" opacity="0.68" />
         </g>
       `;
     }
@@ -3343,6 +3907,59 @@
       });
     }
 
+    // 내부 유해가스(MQ-135, ppm): 안전(0~250) / 주의(251~500) / 위험(501+)
+    function updateGasDisplay(value) {
+      const label = document.getElementById("gas");
+      const stateLabel = document.getElementById("gasStateText");
+      const card = document.getElementById("gasCard");
+      const bgLayer = document.getElementById("gasBgLayer");
+      const gaugeLayer = document.getElementById("gasGaugeLayer");
+      const hasValue = value !== null && value !== undefined && String(value).trim() !== "";
+      const num = hasValue ? Number(value) : NaN;
+
+      label.textContent = hasValue ? value : "--";
+
+      if (Number.isNaN(num)) {
+        applyExclusiveClass(card, ["gas-safe", "gas-caution", "gas-danger"], null);
+        if (stateLabel) stateLabel.textContent = "";
+        if (bgLayer && lastRenderedGasBgState !== null) {
+          bgLayer.innerHTML = "";
+          lastRenderedGasBgState = null;
+        }
+        if (gaugeLayer && lastRenderedGasGauge !== null) {
+          gaugeLayer.innerHTML = "";
+          lastRenderedGasGauge = null;
+        }
+        return;
+      }
+
+      let nextClass = "gas-danger";
+      let nextState = "위험";
+      let stageKey = "danger";
+      if (num <= 250) {
+        nextClass = "gas-safe";
+        nextState = "안전";
+        stageKey = "safe";
+      } else if (num <= 500) {
+        nextClass = "gas-caution";
+        nextState = "주의";
+        stageKey = "caution";
+      }
+
+      applyExclusiveClass(card, ["gas-safe", "gas-caution", "gas-danger"], nextClass);
+      if (stateLabel) stateLabel.textContent = nextState;
+
+      if (bgLayer && lastRenderedGasBgState !== stageKey) {
+        bgLayer.innerHTML = buildGasBgSvg(stageKey);
+        lastRenderedGasBgState = stageKey;
+      }
+
+      if (gaugeLayer && lastRenderedGasGauge !== num) {
+        gaugeLayer.innerHTML = buildGasGauge(num);
+        lastRenderedGasGauge = num;
+      }
+    }
+
     // =========================================================
     // 장치 상태 표시 및 원격 제어 (창문 1~3 · 선풍기 · 가습기)
     // =========================================================
@@ -3551,6 +4168,7 @@
           updateHumidityDisplay(null);
           updateRainDisplay(null);
           updatePm25Display(null);
+          updateGasDisplay(null);
           updateDeviceDisplay("humidifier", null, false);
           updateDeviceDisplay("fan", null, false);
           WINDOW_KEYS.forEach(key => updateDeviceDisplay(key, null, false));
@@ -3560,7 +4178,7 @@
         updateTemperatureDisplay(data.temperature);
         updateHumidityDisplay(data.humidity);
         updatePm25Display(data.pm25 ?? data.dust);
-        document.getElementById("gas").textContent = data.gas ?? "--";
+        updateGasDisplay(data.gas);
         updateRainDisplay(data.rainDetected ?? data.rain);
 
         updateDeviceDisplay("humidifier", data.humidifier, data.humidifier !== undefined && data.humidifier !== null);
