@@ -392,11 +392,56 @@
     }
 
     /* =========================================================
-       창문 3개 통합 그룹 카드 (1안)
+       창문 3개 통합 그룹 카드 (1안 · 노을 배경 테마)
     ========================================================= */
     .dashboard-section .window-group-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
       margin-bottom: 14px;
       padding: 18px;
+      border-color: #df957d;
+      background:
+        radial-gradient(circle at 60% 30%, rgba(255, 241, 198, 0.86) 0%, rgba(255, 189, 128, 0.46) 24%, rgba(235, 118, 108, 0.16) 48%, transparent 72%),
+        linear-gradient(168deg, #4b3563 0%, #8c4a6e 24%, #d96b67 52%, #f29d63 78%, #fbd08c 100%);
+      box-shadow: 0 4px 16px rgba(132, 58, 66, 0.18);
+    }
+
+    .dashboard-section .window-group-card::before,
+    .dashboard-section .window-group-card::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    /* 지는 해 & 따뜻한 노을빛 광선 */
+    .dashboard-section .window-group-card::before {
+      z-index: 1;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 220' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3CradialGradient id='sunOrb' cx='50%25' cy='50%25' r='50%25'%3E%3Cstop offset='0%25' stop-color='%23fffdf2' stop-opacity='0.96'/%3E%3Cstop offset='42%25' stop-color='%23ffe09e' stop-opacity='0.76'/%3E%3Cstop offset='78%25' stop-color='%23ff9e68' stop-opacity='0.26'/%3E%3Cstop offset='100%25' stop-color='%23ff8560' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='sunRay' x1='50%25' y1='0%25' x2='50%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fff4cc' stop-opacity='0.32'/%3E%3Cstop offset='100%25' stop-color='%23ffd08a' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='540,56 300,0 415,0' fill='url(%23sunRay)' opacity='0.52'/%3E%3Cpolygon points='540,56 625,0 745,0' fill='url(%23sunRay)' opacity='0.48'/%3E%3Cpolygon points='540,56 240,220 420,220' fill='url(%23sunRay)' opacity='0.42'/%3E%3Cpolygon points='540,56 640,220 825,220' fill='url(%23sunRay)' opacity='0.4'/%3E%3Ccircle cx='540' cy='58' r='82' fill='url(%23sunOrb)'/%3E%3Ccircle cx='540' cy='58' r='22' fill='%23fff8dc' opacity='0.88'/%3E%3Ccircle cx='540' cy='58' r='16' fill='%23ffffff' opacity='0.72'/%3E%3C/svg%3E");
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      animation: sunsetGlowPulse 7s ease-in-out infinite;
+    }
+
+    /* 천천히 흐르는 노을빛 역광 구름 */
+    .dashboard-section .window-group-card::after {
+      z-index: 1;
+      top: 0;
+      left: 0;
+      width: calc(100% + 420px);
+      height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='140' viewBox='0 0 420 140'%3E%3Cdefs%3E%3ClinearGradient id='cloudRim' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23ffe6bd' stop-opacity='0.56'/%3E%3Cstop offset='55%25' stop-color='%23f59a86' stop-opacity='0.32'/%3E%3Cstop offset='100%25' stop-color='%238c4668' stop-opacity='0.2'/%3E%3C/linearGradient%3E%3ClinearGradient id='cloudSoft' x1='0%25' y1='0%25' x2='0%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fff1d0' stop-opacity='0.44'/%3E%3Cstop offset='100%25' stop-color='%23e8847a' stop-opacity='0.12'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23cloudRim)'%3E%3Cellipse cx='78' cy='44' rx='56' ry='13'/%3E%3Cellipse cx='106' cy='38' rx='36' ry='12'/%3E%3Cellipse cx='52' cy='47' rx='32' ry='9'/%3E%3Cellipse cx='302' cy='36' rx='64' ry='14'/%3E%3Cellipse cx='336' cy='30' rx='38' ry='12'/%3E%3Cellipse cx='268' cy='40' rx='34' ry='9'/%3E%3C/g%3E%3Cg fill='url(%23cloudSoft)'%3E%3Cellipse cx='196' cy='60' rx='68' ry='11'/%3E%3Cellipse cx='226' cy='55' rx='42' ry='9'/%3E%3Cellipse cx='396' cy='64' rx='46' ry='10'/%3E%3Cellipse cx='-24' cy='64' rx='46' ry='10'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+      background-position: 0 top;
+      background-size: 420px 140px;
+      animation: sunsetCloudDrift 36s linear infinite;
+    }
+
+    .window-group-header,
+    .window-sub-grid {
+      position: relative;
+      z-index: 2;
     }
 
     .window-group-header {
@@ -418,7 +463,8 @@
     .window-group-title-wrap h3 {
       margin: 0;
       font-size: 16px;
-      color: #202428;
+      color: #fff8f0;
+      text-shadow: 0 1px 4px rgba(54, 22, 42, 0.55);
     }
 
     .window-group-summary {
@@ -428,28 +474,29 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      border: 1px solid #cbd1d7;
-      background: #eef0f2;
-      color: #59636e;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.88);
+      color: #4b5563;
       white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(54, 22, 42, 0.14);
       transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
     }
 
     .window-group-summary.summary-open {
-      background: #ecfaf1;
-      border-color: #bce6ca;
-      color: #187544;
+      background: rgba(236, 250, 241, 0.94);
+      border-color: #a6dfb9;
+      color: #156d3e;
     }
 
     .window-group-summary.summary-closed {
-      background: #ffefee;
-      border-color: #e8beb9;
+      background: rgba(255, 239, 238, 0.94);
+      border-color: #e8b5b0;
       color: #b91c1c;
     }
 
     .window-group-summary.summary-mixed {
-      background: #fef6e4;
-      border-color: #f2d18d;
+      background: rgba(254, 246, 228, 0.94);
+      border-color: #f0ca7d;
       color: #92400e;
     }
 
@@ -465,6 +512,7 @@
       font-size: 13px;
       font-weight: 600;
       border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(54, 22, 42, 0.22);
     }
 
     .window-sub-grid {
@@ -483,6 +531,7 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      box-shadow: 0 4px 12px rgba(68, 26, 38, 0.16);
       transition: background 0.45s ease, border-color 0.45s ease, color 0.35s ease;
     }
 
@@ -1542,29 +1591,97 @@
       background-position: center;
     }
 
-    /* 가습기 꺼짐: 동일한 탁상용 캡슐 본체 (거품 없음 · 잔잔한 수면 · 꺼진 LED) */
-    #humidifierCard.device-off {
-      border-color: #e3b4af;
-      background: linear-gradient(145deg, #fff3f2 0%, #fce5e3 58%, #f8dad7 100%);
+    /* ================= 경보 부저 카드 (#buzzerCard) ================= */
+    #buzzerCard {
+      margin-top: 12px;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition: background 0.4s ease, border-color 0.4s ease;
     }
 
-    #humidifierCard.device-off h3 { color: #7d3632; }
-    #humidifierCard.device-off .value { color: #571f1c; }
-
-    #humidifierCard.device-unknown::after {
-      content: none;
+    #buzzerCard > * {
+      position: relative;
+      z-index: 3;
     }
 
-    #humidifierCard.device-off::after {
+    #buzzerCard::before,
+    #buzzerCard::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    #buzzerCard.device-on {
+      border-color: #f87171;
+      background:
+        radial-gradient(circle at 86% 48%, rgba(254, 202, 202, 0.72) 0%, transparent 56%),
+        linear-gradient(145deg, #fff1f2 0%, #ffe4e6 58%, #fecdd3 100%);
+      animation: buzzerAlarmPulse 1.8s ease-in-out infinite;
+    }
+
+    #buzzerCard.device-on h3 { color: #9f1239; }
+    #buzzerCard.device-on .value { color: #881337; }
+
+    #buzzerCard.device-off {
+      border-color: #cbd5e1;
+      background: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+
+    #buzzerCard.device-off h3 { color: #475569; }
+    #buzzerCard.device-off .value { color: #1e293b; }
+
+    /* 켜진 경고등: 대각선 사이렌 경광 불빛 + 입체 적색 경고등 일러스트 */
+    #buzzerCard.device-on::before {
+      z-index: 1;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 120' preserveAspectRatio='none'%3E%3Cdefs%3E%3CradialGradient id='sirenHalo' cx='86%25' cy='46%25' r='44%25'%3E%3Cstop offset='0%25' stop-color='%23ef4444' stop-opacity='0.34'/%3E%3Cstop offset='55%25' stop-color='%23f87171' stop-opacity='0.14'/%3E%3Cstop offset='100%25' stop-color='%23ef4444' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='beamLeft' x1='86%25' y1='46%25' x2='20%25' y2='10%25'%3E%3Cstop offset='0%25' stop-color='%23ef4444' stop-opacity='0.28'/%3E%3Cstop offset='100%25' stop-color='%23ef4444' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpolygon points='310,55 110,0 70,56' fill='url(%23beamLeft)'/%3E%3Cpolygon points='310,55 150,120 245,120' fill='url(%23beamLeft)' opacity='0.72'/%3E%3Crect width='360' height='120' fill='url(%23sirenHalo)'/%3E%3C/svg%3E");
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      animation: buzzerBeaconFlash 1.2s ease-in-out infinite;
+    }
+
+    #buzzerCard.device-on::after {
       z-index: 2;
       top: 8px;
       right: 16px;
       width: 96px;
       height: 96px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'%3E%3Cdefs%3E%3CclipPath id='tankClipBlueOff'%3E%3Cpath d='M30 54 C30 45 37 40 46 40 L66 40 C75 40 82 45 82 54 L82 79 L30 79 Z'/%3E%3C/clipPath%3E%3C/defs%3E%3Cpath d='M48 39 L50.5 32.5 C51 31.5 52 31 53 31 L59 31 C60 31 61 31.5 61.5 32.5 L64 39 Z' fill='%23fff6f5' stroke='%23c86a62' stroke-width='2.1' stroke-opacity='0.64' stroke-linejoin='round'/%3E%3Cpath d='M29 54 C29 44 36 39 46 39 L66 39 C76 39 83 44 83 54 L83 80 L29 80 Z' fill='%23ffffff' fill-opacity='0.48' stroke='%23c86a62' stroke-width='2.3' stroke-opacity='0.64' stroke-linejoin='round'/%3E%3Cg clip-path='url(%23tankClipBlueOff)'%3E%3Crect x='28' y='63' width='56' height='18' fill='%23c86a62' fill-opacity='0.14'/%3E%3Cline x1='28' y1='63' x2='84' y2='63' stroke='%23c86a62' stroke-width='1.4' stroke-opacity='0.36'/%3E%3C/g%3E%3Cpath d='M56 45 C56 45 52.2 50 52.2 52.2 a3.8 3.8 0 0 0 7.6 0 C59.8 50 56 45 56 45 Z' fill='%23c86a62' opacity='0.34'/%3E%3Cline x1='35' y1='49' x2='35' y2='73' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' opacity='0.64'/%3E%3Cpath d='M27 80 L85 80 L85 89 C85 94.5 80.5 98 75 98 L37 98 C31.5 98 27 94.5 27 89 Z' fill='%23f6d9d6' fill-opacity='0.78' stroke='%23c86a62' stroke-width='2.3' stroke-opacity='0.64' stroke-linejoin='round'/%3E%3Ccircle cx='56' cy='89' r='3' fill='%23d4aba6' stroke='%23b57973' stroke-width='1' stroke-opacity='0.55'/%3E%3Cellipse cx='56' cy='103' rx='26' ry='2.8' fill='%237d3632' opacity='0.1'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'%3E%3Cdefs%3E%3CradialGradient id='lampGlowOn' cx='50%25' cy='46%25' r='48%25'%3E%3Cstop offset='0%25' stop-color='%23fff1f2' stop-opacity='0.96'/%3E%3Cstop offset='34%25' stop-color='%23fb7185' stop-opacity='0.64'/%3E%3Cstop offset='72%25' stop-color='%23ef4444' stop-opacity='0.24'/%3E%3Cstop offset='100%25' stop-color='%23ef4444' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='domeOn' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23fda4af'/%3E%3Cstop offset='38%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%239f1239'/%3E%3C/linearGradient%3E%3ClinearGradient id='baseDark' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%23334155'/%3E%3Cstop offset='50%25' stop-color='%231e293b'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='56' cy='52' r='48' fill='url(%23lampGlowOn)'/%3E%3Cg stroke='%23e11d48' stroke-width='2.6' stroke-linecap='round' opacity='0.88'%3E%3Cline x1='56' y1='8' x2='56' y2='17'/%3E%3Cline x1='24' y1='21' x2='31' y2='28'/%3E%3Cline x1='88' y1='21' x2='81' y2='28'/%3E%3Cline x1='13' y1='49' x2='23' y2='49'/%3E%3Cline x1='99' y1='49' x2='89' y2='49'/%3E%3C/g%3E%3Cpath d='M 35 74 L 35 45 C 35 31 44 23 56 23 C 68 23 77 31 77 45 L 77 74 Z' fill='url(%23domeOn)' stroke='%23881337' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cellipse cx='56' cy='51' rx='8.5' ry='14' fill='%23fff1f2' opacity='0.78'/%3E%3Cpath d='M 42 35 C 45 29 50 27 55 27' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round' opacity='0.9'/%3E%3Cline x1='41' y1='46' x2='41' y2='69' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' opacity='0.64'/%3E%3Crect x='29' y='74' width='54' height='8' rx='3' fill='url(%23baseDark)' stroke='%230f172a' stroke-width='1.8'/%3E%3Cpath d='M 25 82 L 87 82 L 90 91 C 90 93.5 88 95 85.5 95 L 26.5 95 C 24 95 22 93.5 22 91 Z' fill='url(%23baseDark)' stroke='%230f172a' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cline x1='30' y1='86' x2='82' y2='86' stroke='%2364748b' stroke-width='1.3' opacity='0.65'/%3E%3Cellipse cx='56' cy='101' rx='32' ry='3.2' fill='%23881337' opacity='0.18'/%3E%3C/svg%3E");
       background-size: contain;
       background-repeat: no-repeat;
       background-position: center;
+      animation: buzzerBeaconFlash 1.2s ease-in-out infinite;
+    }
+
+    /* 꺼진 경고등: 불빛이 꺼진 소등 상태의 경고등 일러스트 */
+    #buzzerCard.device-off::before,
+    #buzzerCard.device-unknown::before,
+    #buzzerCard.device-unknown::after {
+      content: none;
+    }
+
+    #buzzerCard.device-off::after {
+      z-index: 1;
+      top: 8px;
+      right: 16px;
+      width: 96px;
+      height: 96px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'%3E%3Cdefs%3E%3ClinearGradient id='domeOff' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23e2e8f0' stop-opacity='0.88'/%3E%3Cstop offset='55%25' stop-color='%23cbd5e1' stop-opacity='0.78'/%3E%3Cstop offset='100%25' stop-color='%2394a3b8' stop-opacity='0.82'/%3E%3C/linearGradient%3E%3ClinearGradient id='baseOff' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2364748b'/%3E%3Cstop offset='50%25' stop-color='%23475569'/%3E%3Cstop offset='100%25' stop-color='%23334155'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M 35 74 L 35 45 C 35 31 44 23 56 23 C 68 23 77 31 77 45 L 77 74 Z' fill='url(%23domeOff)' stroke='%2364748b' stroke-width='2.1' stroke-linejoin='round'/%3E%3Cpath d='M 50 74 L 50 56 C 50 51 52.5 48 56 48 C 59.5 48 62 51 62 56 L 62 74' fill='none' stroke='%2394a3b8' stroke-width='1.8'/%3E%3Ccircle cx='56' cy='46' r='4.2' fill='none' stroke='%2394a3b8' stroke-width='1.7'/%3E%3Cpath d='M 42 35 C 45 29 50 27 55 27' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' opacity='0.72'/%3E%3Cline x1='41' y1='46' x2='41' y2='69' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='0.5'/%3E%3Crect x='29' y='74' width='54' height='8' rx='3' fill='url(%23baseOff)' stroke='%23334155' stroke-width='1.8'/%3E%3Cpath d='M 25 82 L 87 82 L 90 91 C 90 93.5 88 95 85.5 95 L 26.5 95 C 24 95 22 93.5 22 91 Z' fill='url(%23baseOff)' stroke='%23334155' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cline x1='30' y1='86' x2='82' y2='86' stroke='%2394a3b8' stroke-width='1.2' opacity='0.45'/%3E%3Cellipse cx='56' cy='101' rx='30' ry='3' fill='%23334155' opacity='0.14'/%3E%3C/svg%3E");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .buzzer-help-text {
+      font-size: 12px;
+      color: #64748b;
+      margin-left: 6px;
+    }
+
+    #buzzerCard.device-on .buzzer-help-text {
+      color: #9f1239;
+      font-weight: 600;
     }
 
     /* ================= 전체 배경 키프레임 ================= */
@@ -1836,6 +1953,16 @@
       to   { transform: translate3d(0, 0, 0); }
     }
 
+    @keyframes sunsetGlowPulse {
+      0%, 100% { opacity: 0.84; }
+      50%      { opacity: 1; }
+    }
+
+    @keyframes sunsetCloudDrift {
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(-420px, 0, 0); }
+    }
+
     @keyframes fanWindFlow {
       from { transform: translate3d(-220px, 0, 0); }
       to   { transform: translate3d(0, 0, 0); }
@@ -1877,6 +2004,108 @@
     @keyframes gasDangerBorderGlow {
       0%, 100% { box-shadow: 0 2px 12px rgba(153, 27, 27, 0.38); }
       50%      { box-shadow: 0 0 20px rgba(220, 38, 38, 0.54); }
+    }
+
+    @keyframes buzzerBeaconFlash {
+      0%, 100% { opacity: 0.72; transform: scale(0.98); }
+      50%      { opacity: 1; transform: scale(1.03); }
+    }
+
+    @keyframes buzzerAlarmPulse {
+      0%, 100% { box-shadow: 0 2px 10px rgba(225, 29, 72, 0.18); }
+      50%      { box-shadow: 0 0 18px rgba(225, 29, 72, 0.36); }
+    }
+
+    /* ================= 사용자 위치 공유 카드 (모던 시티 내비게이션 + 미니 나침반) ================= */
+    .location-card {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      border-color: #cbd5e1;
+      background:
+        radial-gradient(circle at 80% 45%, rgba(255, 255, 255, 0.72) 0%, transparent 58%),
+        linear-gradient(145deg, #f8fafc 0%, #eef2f6 58%, #f1f5f9 100%);
+      color: #1e293b;
+    }
+
+    .location-card > :not(.location-bg-layer) {
+      position: relative;
+      z-index: 2;
+    }
+
+    .location-card h2 {
+      color: #0f172a;
+    }
+
+    .location-card .value {
+      color: #0f172a;
+    }
+
+    .location-card .value .unit {
+      color: #2563eb;
+    }
+
+    .location-card .notice {
+      background: rgba(255, 255, 255, 0.86);
+      border-color: #cbd5e1;
+      color: #334155;
+      backdrop-filter: blur(4px);
+    }
+
+    .location-bg-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .location-bg-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .location-compass-svg {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      width: 86px;
+      height: 86px;
+      display: block;
+      pointer-events: none;
+    }
+
+    .loc-pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: locRingExpand 2.8s ease-out infinite;
+    }
+
+    .loc-route-flow {
+      stroke-dasharray: 8 6;
+      animation: locRouteDashMove 12s linear infinite;
+    }
+
+    .loc-compass-sway {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: locNeedleBalance 5.5s ease-in-out infinite;
+    }
+
+    @keyframes locRingExpand {
+      0%   { transform: scale(0.65); opacity: 0.88; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+
+    @keyframes locRouteDashMove {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: -140; }
+    }
+
+    @keyframes locNeedleBalance {
+      0%, 100% { transform: rotate(-32deg); }
+      50%      { transform: rotate(-24deg); }
     }
 
     /* =========================================================
@@ -2036,9 +2265,17 @@
       }
 
       #fanCard::after,
-      #humidifierCard::after {
+      #humidifierCard::after,
+      #buzzerCard::after {
         width: 76px;
         height: 76px;
+        right: 10px;
+      }
+
+      .location-compass-svg {
+        width: 66px;
+        height: 66px;
+        top: 10px;
         right: 10px;
       }
     }
@@ -2249,10 +2486,21 @@
           </div>
         </div>
       </div>
+
+      <!-- 유해가스 경보 부저 제어 카드 -->
+      <div class="card device-card device-unknown" id="buzzerCard">
+        <div class="device-heading"><h3>유해가스 경보 부저</h3></div>
+        <div class="value" id="buzzer"></div>
+        <div class="device-control-row">
+          <button type="button" class="stop" id="buzzerStopButton" onclick="stopBuzzerAlarm()" disabled>부저 멈추기</button>
+          <span class="buzzer-help-text" id="buzzerHelpText">유해가스 농도가 기준치를 초과하면 자동으로 울립니다.</span>
+        </div>
+      </div>
     </div>
 
     <!-- 사용자 위치 공유 섹션 -->
-    <div class="section card location-card">
+    <div class="section card location-card" id="locationCard">
+      <span class="location-bg-layer" id="locationBgLayer" aria-hidden="true"></span>
       <h2>사용자 위치 공유</h2>
 
       <p class="notice" id="locationStatus">
@@ -4219,6 +4467,65 @@
       }
     }
 
+    // 경보 부저 상태 표시 (true: 울리는 중, false: 대기/정지됨, null: 미연결)
+    function updateBuzzerDisplay(rawValue, hasData) {
+      const card = document.getElementById("buzzerCard");
+      const valueEl = document.getElementById("buzzer");
+      const stopBtn = document.getElementById("buzzerStopButton");
+      const helpEl = document.getElementById("buzzerHelpText");
+
+      const parsedState = hasData ? parseDeviceBoolean(rawValue) : null;
+
+      if (parsedState === null) {
+        applyExclusiveClass(card, ["device-on", "device-off", "device-unknown"], "device-unknown");
+        if (valueEl) valueEl.textContent = "";
+        if (stopBtn) stopBtn.disabled = true;
+        if (helpEl) helpEl.textContent = "라즈베리파이 부저 연결 상태를 확인하고 있습니다.";
+        return;
+      }
+
+      applyExclusiveClass(
+        card,
+        ["device-on", "device-off", "device-unknown"],
+        parsedState ? "device-on" : "device-off"
+      );
+
+      if (valueEl) {
+        valueEl.textContent = parsedState ? "경보 울림" : "꺼짐 (대기)";
+      }
+      if (stopBtn) {
+        stopBtn.disabled = !parsedState;
+      }
+      if (helpEl) {
+        helpEl.textContent = parsedState
+          ? "유해가스 경보가 울리고 있습니다. 버튼을 누르면 부저가 멈춥니다."
+          : "유해가스 농도가 기준치를 초과하면 자동으로 울립니다.";
+      }
+    }
+
+    // 웹에서 경보 부저 멈추기 명령 전송 (deviceCommands/buzzeroff)
+    async function stopBuzzerAlarm() {
+      const stopBtn = document.getElementById("buzzerStopButton");
+      if (!stopBtn || stopBtn.disabled) return;
+
+      stopBtn.disabled = true;
+
+      try {
+        const response = await fetch(DEVICE_COMMAND_URL + "/buzzeroff.json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(true)
+        });
+
+        if (!response.ok) {
+          throw new Error("Firebase 부저 정지 명령 전송 실패: " + response.status);
+        }
+      } catch (error) {
+        stopBtn.disabled = false;
+        console.error("부저 정지 명령 전송 실패:", error);
+      }
+    }
+
     // 선풍기·가습기 원격 제어 명령 전송
     async function sendDeviceCommand(device, command) {
       if (device !== "fan" && device !== "humidifier") return;
@@ -4341,6 +4648,7 @@
           updateGasDisplay(null);
           updateDeviceDisplay("humidifier", null, false);
           updateDeviceDisplay("fan", null, false);
+          updateBuzzerDisplay(null, false);
           WINDOW_KEYS.forEach(key => updateDeviceDisplay(key, null, false));
           return;
         }
@@ -4353,6 +4661,9 @@
 
         updateDeviceDisplay("humidifier", data.humidifier, data.humidifier !== undefined && data.humidifier !== null);
         updateDeviceDisplay("fan", data.fan, data.fan !== undefined && data.fan !== null);
+
+        const buzzerVal = data.buzzer !== undefined ? data.buzzer : data.buzzerState;
+        updateBuzzerDisplay(buzzerVal, buzzerVal !== undefined && buzzerVal !== null);
 
         // 창문 1~3 상태 읽기 (최상위 window1~3, window1State~3State, windows.window1~3 모두 호환)
         WINDOW_KEYS.forEach(key => {
@@ -4371,6 +4682,7 @@
       } catch (error) {
         updateDeviceDisplay("humidifier", null, false);
         updateDeviceDisplay("fan", null, false);
+        updateBuzzerDisplay(null, false);
         WINDOW_KEYS.forEach(key => updateDeviceDisplay(key, null, false));
         document.getElementById("firebaseStatus").textContent =
           "Firebase 연결 실패: " + error.message;
@@ -4381,6 +4693,104 @@
     // =========================================================
     // 위치 공유 기능
     // =========================================================
+    let lastRenderedLocationBgState = null;
+
+    // 위치 공유 카드 배경 (2안 모던 시티 내비게이션 벡터 + 우측 상단 5안 스타일 미니 나침반)
+    function updateLocationCardBackground(sharing) {
+      const bgLayer = document.getElementById("locationBgLayer");
+      const nextState = Boolean(sharing);
+      if (!bgLayer || lastRenderedLocationBgState === nextState) return;
+      lastRenderedLocationBgState = nextState;
+
+      // 우측 상단 미니 정밀 나침반 눈금 생성 (15도 간격, 45도 강조)
+      const ncx = 48, ncy = 48;
+      const miniTicks = [];
+      for (let deg = 0; deg < 360; deg += 15) {
+        const isMajor = deg % 45 === 0;
+        const r1 = isMajor ? 33 : 35.5;
+        const r2 = 38.5;
+        const rad = (deg - 90) * Math.PI / 180;
+        const x1 = (ncx + Math.cos(rad) * r1).toFixed(1);
+        const y1 = (ncy + Math.sin(rad) * r1).toFixed(1);
+        const x2 = (ncx + Math.cos(rad) * r2).toFixed(1);
+        const y2 = (ncy + Math.sin(rad) * r2).toFixed(1);
+        miniTicks.push(
+          `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isMajor ? "#475569" : "#94a3b8"}" stroke-width="${isMajor ? "1.3" : "0.85"}" opacity="${isMajor ? "0.75" : "0.5"}" />`
+        );
+      }
+
+      bgLayer.innerHTML = `
+        <svg class="location-bg-svg" viewBox="0 0 1000 410" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <!-- 공원 녹지 블록 -->
+          <path d="M 620 40 L 740 20 L 765 110 L 645 128 Z" fill="#dcfce7" opacity="0.85" />
+          <path d="M 810 255 L 940 235 L 960 355 L 828 372 Z" fill="#dcfce7" opacity="0.8" />
+          <path d="M 480 285 L 585 270 L 602 365 L 495 380 Z" fill="#e0f2fe" opacity="0.65" />
+
+          <!-- 도시 건물 블록 -->
+          <g fill="#e2e8f0" opacity="0.65">
+            <rect x="540" y="55" width="62" height="54" rx="6" transform="rotate(-8 540 55)" />
+            <rect x="785" y="45" width="84" height="68" rx="6" transform="rotate(-8 785 45)" />
+            <rect x="895" y="32" width="76" height="62" rx="6" transform="rotate(-8 895 32)" />
+            <rect x="655" y="155" width="96" height="72" rx="6" transform="rotate(-8 655 155)" />
+            <rect x="775" y="138" width="88" height="78" rx="6" transform="rotate(-8 775 138)" />
+            <rect x="625" y="262" width="110" height="76" rx="6" transform="rotate(-8 625 262)" />
+          </g>
+
+          <!-- 도시 하천 -->
+          <path d="M 430 410 C 465 310, 520 265, 575 190 C 625 122, 605 55, 635 0"
+                fill="none" stroke="#bae6fd" stroke-width="22" stroke-linecap="round" opacity="0.85" />
+
+          <!-- 간선 도로망 -->
+          <g fill="none" stroke="#ffffff" stroke-linecap="round">
+            <path d="M 380 145 L 990 60" stroke-width="12" />
+            <path d="M 410 265 L 990 185" stroke-width="14" />
+            <path d="M 450 375 L 990 300" stroke-width="10" />
+            <path d="M 615 0 L 675 410" stroke-width="11" />
+            <path d="M 755 0 L 815 410" stroke-width="13" />
+            <path d="M 885 0 L 945 410" stroke-width="10" />
+          </g>
+
+          <!-- 위치 공유 중일 때: 내비게이션 안내 경로 및 현재 위치 마커 -->
+          ${nextState ? `
+            <path d="M 642 252 L 788 232 L 774 134 L 866 121"
+                  fill="none" stroke="#93c5fd" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.7" />
+            <path class="loc-route-flow" d="M 642 252 L 788 232 L 774 134 L 866 121"
+                  fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+
+            <g transform="translate(642, 252)">
+              <circle class="loc-pulse-ring" cx="0" cy="0" r="14" fill="#3b82f6" fill-opacity="0.3" />
+              <circle cx="0" cy="0" r="8" fill="#2563eb" stroke="#ffffff" stroke-width="3" />
+            </g>
+          ` : ""}
+
+          <!-- 도착지(집) 핀 -->
+          <g transform="translate(866, 121)">
+            <circle cx="0" cy="0" r="15" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" />
+            <path d="M -6 1 L 0 -5 L 6 1 V 6 H -6 Z" fill="#ffffff" />
+          </g>
+        </svg>
+
+        <!-- 오른쪽 상단 독립 미니 정밀 방위 나침반 (지도 펼침/모바일에서도 비율 유지) -->
+        <svg class="location-compass-svg" viewBox="0 0 96 96" aria-hidden="true">
+          <circle cx="${ncx}" cy="${ncy}" r="42" fill="#ffffff" fill-opacity="0.88" stroke="#cbd5e1" stroke-width="1.4" />
+          <circle cx="${ncx}" cy="${ncy}" r="30.5" fill="none" stroke="#cbd5e1" stroke-width="0.9" stroke-dasharray="3 3" />
+          ${miniTicks.join("")}
+          <text x="${ncx}" y="${ncy - 21}" text-anchor="middle" font-size="8.5" font-weight="900" fill="#dc2626">N</text>
+          <text x="${ncx + 23.5}" y="${ncy + 2.8}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#64748b">E</text>
+          <text x="${ncx}" y="${ncy + 27.5}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#64748b">S</text>
+          <text x="${ncx - 23.5}" y="${ncy + 2.8}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#64748b">W</text>
+          <g transform="translate(${ncx}, ${ncy})">
+            <g class="${nextState ? "loc-compass-sway" : ""}" transform="rotate(-28)">
+              <polygon points="0,-22 -3.6,0 3.6,0" fill="#dc2626" opacity="0.92" />
+              <polygon points="0,22 -3.6,0 3.6,0" fill="#94a3b8" opacity="0.72" />
+            </g>
+            <circle cx="0" cy="0" r="4.2" fill="#ffffff" stroke="#475569" stroke-width="1.4" />
+            <circle cx="0" cy="0" r="1.7" fill="#dc2626" />
+          </g>
+        </svg>
+      `;
+    }
+
     async function getShareData() {
       const response = await fetch(LOCATION_URL);
       if (!response.ok) {
@@ -4566,6 +4976,7 @@
         }
 
         isSharing = true;
+        updateLocationCardBackground(true);
         showMap();
         await loadHouseLocation();
 
@@ -4626,6 +5037,7 @@
       }
 
       isSharing = false;
+      updateLocationCardBackground(false);
       selectionMode = false;
       pendingHouseLocation = null;
 
@@ -4714,6 +5126,7 @@
       document.getElementById("clearHouseButton").disabled = true;
 
       initializeMap();
+      updateLocationCardBackground(false);
       updateAutoControlDisplay();
       updateWindowGroupSummary();
       loadHouseLocation();
