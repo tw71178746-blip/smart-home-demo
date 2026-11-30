@@ -3358,7 +3358,10 @@
       const glassBevelLines = [];
       const glassFacetPolys = [];
       const darkChippedVoids = [];
-
+      const placedVoidCenters = [];
+      const cautionLeftCandidates = [];
+      let cautionLeftHolePlaced = false;
+      let cautionBottomLeftHolePlaced = false;
       allRays.forEach((ray, i) => {
         if (ray.pts.length < 2) return;
         const ptsStr = ray.pts.map(p => `${p[0]},${p[1]}`).join(" ");
@@ -3374,6 +3377,19 @@
         : [22, 46, 74, 106, 142, 180];
       const maxRingCount = allRingRadii.length;
 
+      // 1단계: 모든 고리의 세그먼트 좌표를 먼저 확정해 인접 고리 간 이중 균열선(겹침)을 원천 차단
+      const rayIdMap = new Map();
+      allRays.forEach((ray, idx) => rayIdMap.set(ray, idx));
+      const ringSegsByRing = [];
+      const ringSegMap = new Map();
+
+      function pushRingLineOnce(seg) {
+        if (!seg || seg.lineDrawn) return;
+        seg.lineDrawn = true;
+        glassBevelLines.push(`<polyline points="${+(seg.pA[0] + 0.75).toFixed(2)},${+(seg.pA[1] + 0.65).toFixed(2)} ${+(seg.pB[0] + 0.75).toFixed(2)},${+(seg.pB[1] + 0.65).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="1.05" stroke-opacity="${isDanger ? 0.52 : 0.36}" stroke-linecap="round" />`);
+        darkLines.push(`<polyline points="${seg.pA[0]},${seg.pA[1]} ${seg.pB[0]},${seg.pB[1]}" fill="none" stroke="#09090b" stroke-width="0.92" stroke-opacity="0.78" stroke-linecap="round" />`);
+      }
+
       for (let rIdx = 0; rIdx < maxRingCount; rIdx++) {
         const baseR = allRingRadii[rIdx];
         const activeAtRing = allRays
@@ -3385,13 +3401,14 @@
           })
           .sort((a, b) => a.curAngle - b.curAngle);
 
+        const segList = [];
         const count = activeAtRing.length;
         for (let i = 0; i < count; i++) {
           const itemA = activeAtRing[i];
           const itemB = activeAtRing[(i + 1) % count];
           let angleDiff = itemB.curAngle - itemA.curAngle;
           if (angleDiff < 0) angleDiff += Math.PI * 2;
-          if (!isDanger && (angleDiff > 1.15 || gasHashRand(i, rIdx, 97) > 0.62)) continue;
+          const drawRingLine = isDanger || (angleDiff <= 1.15 && gasHashRand(i, rIdx, 97) <= 0.62);
 
           const stepJitter = (gasHashRand(i, rIdx, 31) - 0.5) * (baseR * (isDanger ? 0.16 : 0.28));
           const tiltJitter = (gasHashRand(i, rIdx, 47) - 0.5) * (baseR * (isDanger ? 0.10 : 0.22));
@@ -3399,54 +3416,205 @@
           const pB = pointOnRayAtRadius(itemB.ray.pts, Math.max(6, baseR + stepJitter + tiltJitter));
           if (!pA || !pB) continue;
 
-          glassBevelLines.push(`<polyline points="${+(pA[0] + 0.75).toFixed(2)},${+(pA[1] + 0.65).toFixed(2)} ${+(pB[0] + 0.75).toFixed(2)},${+(pB[1] + 0.65).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="1.05" stroke-opacity="${isDanger ? 0.52 : 0.36}" stroke-linecap="round" />`);
-          darkLines.push(`<polyline points="${pA[0]},${pA[1]} ${pB[0]},${pB[1]}" fill="none" stroke="#09090b" stroke-width="0.92" stroke-opacity="0.78" stroke-linecap="round" />`);
+          const seg = {
+            rIdx,
+            i,
+            itemA,
+            itemB,
+            stepJitter,
+            pA,
+            pB,
+            drawRingLine,
+            lineDrawn: false
+          };
+          if (drawRingLine) {
+            pushRingLineOnce(seg);
+          }
+          segList.push(seg);
+          ringSegMap.set(`${rIdx}:${rayIdMap.get(itemA.ray)}:${rayIdMap.get(itemB.ray)}`, seg);
+        }
+        ringSegsByRing.push(segList);
+      }
 
-          if (rIdx >= 1 && rIdx < maxRingCount - 1) {
-            const nextR = allRingRadii[rIdx + 1];
-            const pA2 = pointOnRayAtRadius(itemA.ray.pts, nextR + stepJitter * 0.65);
-            const pB2 = pointOnRayAtRadius(itemB.ray.pts, nextR + stepJitter * 0.65);
+      // 2단계: 확정된 현재·다음 고리 좌표를 공유해 칸(유리 반사·구멍)을 생성
+      for (let rIdx = 1; rIdx < maxRingCount - 1; rIdx++) {
+        const segList = ringSegsByRing[rIdx];
+        const nextR = allRingRadii[rIdx + 1];
 
-            if (pA2 && pB2) {
-              const cellRoll = gasHashRand(i, rIdx, 71);
-              const splitRoll = gasHashRand(i, rIdx, 83);
-              const hasDiagSplit = (isDanger && rIdx >= 4 && cellRoll > 0.58) || (!isDanger && rIdx <= 3 && cellRoll > 0.76);
+        for (const seg of segList) {
+          const { i, itemA, itemB, stepJitter, pA, pB, drawRingLine } = seg;
+          const nextSeg = ringSegMap.get(`${rIdx + 1}:${rayIdMap.get(itemA.ray)}:${rayIdMap.get(itemB.ray)}`);
+          const pA2 = nextSeg ? nextSeg.pA : pointOnRayAtRadius(itemA.ray.pts, nextR + stepJitter * 0.65);
+          const pB2 = nextSeg ? nextSeg.pB : pointOnRayAtRadius(itemB.ray.pts, nextR + stepJitter * 0.65);
 
-              if (hasDiagSplit) {
-                darkLines.push(`<line x1="${pA[0]}" y1="${pA[1]}" x2="${pB2[0]}" y2="${pB2[1]}" stroke="#09090b" stroke-width="0.75" stroke-opacity="0.7" />`);
-                glassBevelLines.push(`<line x1="${+(pA[0] + 0.6).toFixed(2)}" y1="${+(pA[1] + 0.5).toFixed(2)}" x2="${+(pB2[0] + 0.6).toFixed(2)}" y2="${+(pB2[1] + 0.5).toFixed(2)}" stroke="#ffffff" stroke-width="0.75" stroke-opacity="0.4" />`);
-              }
+          if (pA2 && pB2) {
+            const cellRoll = gasHashRand(i, rIdx, 71);
+            const splitRoll = gasHashRand(i, rIdx, 83);
+            const hasDiagSplit = (isDanger && rIdx >= 4 && cellRoll > 0.58) || (!isDanger && drawRingLine && rIdx <= 3 && cellRoll > 0.76);
 
-              const subPolys = hasDiagSplit
-                ? [`${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]}`, `${pA[0]},${pA[1]} ${pB2[0]},${pB2[1]} ${pA2[0]},${pA2[1]}`]
-                : [`${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]} ${pA2[0]},${pA2[1]}`];
+            if (hasDiagSplit) {
+              darkLines.push(`<line x1="${pA[0]}" y1="${pA[1]}" x2="${pB2[0]}" y2="${pB2[1]}" stroke="#09090b" stroke-width="0.75" stroke-opacity="0.7" />`);
+              glassBevelLines.push(`<line x1="${+(pA[0] + 0.6).toFixed(2)}" y1="${+(pA[1] + 0.5).toFixed(2)}" x2="${+(pB2[0] + 0.6).toFixed(2)}" y2="${+(pB2[1] + 0.5).toFixed(2)}" stroke="#ffffff" stroke-width="0.75" stroke-opacity="0.4" />`);
+            }
 
-              subPolys.forEach((polyPts, subIdx) => {
-                const frostRoll = gasHashRand(i * 3 + subIdx, rIdx, 91);
-                const frostThreshold = isDanger ? 0.38 : 0.22;
+            const subPolys = hasDiagSplit
+              ? [`${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]}`, `${pA[0]},${pA[1]} ${pB2[0]},${pB2[1]} ${pA2[0]},${pA2[1]}`]
+              : [`${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]} ${pA2[0]},${pA2[1]}`];
+
+            subPolys.forEach((polyPts, subIdx) => {
+              const frostRoll = gasHashRand(i * 3 + subIdx, rIdx, 91);
+              const polyPtsArr = polyPts.split(" ").map(pair => {
+                const [px, py] = pair.split(",").map(Number);
+                return { x: px, y: py };
+              });
+              const facetCenter = gasPolyCentroid(polyPtsArr);
+              const isLeftSide = facetCenter.x < cx - 10;
+
+              if (!isDanger && isLeftSide) {
+                // 주의(2단계) 왼쪽 가시 영역(경고 테이프·상하 잘림 제외)의 균열 칸을 폭넓게 후보로 수집
+                if (facetCenter.x >= 20 && facetCenter.x <= cx - 10 && facetCenter.y >= 22 && facetCenter.y <= 92) {
+                  cautionLeftCandidates.push({
+                    polyPts,
+                    pts: polyPtsArr,
+                    x: facetCenter.x,
+                    y: facetCenter.y,
+                    rIdx,
+                    seg,
+                    nextSeg,
+                    pA2,
+                    pB2
+                  });
+                }
+              } else {
+                const frostThreshold = isDanger ? 0.38 : 0.36;
                 if (frostRoll < frostThreshold && (isDanger || rIdx >= 1)) {
                   const intensity = gasHashRand(i * 5 + subIdx, rIdx, 107);
                   const whiteOp = isDanger
-                    ? (0.12 + Math.pow(intensity, 1.35) * 0.44).toFixed(2)
-                    : (0.10 + Math.pow(intensity, 1.3) * 0.28).toFixed(2);
+                    ? (0.19 + Math.pow(intensity, 1.35) * 0.48).toFixed(2)
+                    : (0.32 + Math.pow(intensity, 1.1) * 0.44).toFixed(2);
                   const edgeOp = isDanger
-                    ? (0.18 + intensity * 0.36).toFixed(2)
-                    : (0.14 + intensity * 0.24).toFixed(2);
-                  glassFacetPolys.push(`<polygon points="${polyPts}" fill="#ffffff" fill-opacity="${whiteOp}" stroke="#ffffff" stroke-width="0.55" stroke-opacity="${edgeOp}" />`);
+                    ? (0.24 + intensity * 0.40).toFixed(2)
+                    : (0.34 + intensity * 0.36).toFixed(2);
+                  glassFacetPolys.push(`<polygon points="${polyPts}" fill="#ffffff" fill-opacity="${whiteOp}" stroke="#ffffff" stroke-width="0.6" stroke-opacity="${edgeOp}" />`);
                 }
-              });
+              }
+            });
 
-              if (cellRoll > 0.91 && rIdx >= 2 && rIdx <= 6 && (i + rIdx) % 3 === 0 && splitRoll > 0.35) {
-                if (isDanger) {
-                  darkChippedVoids.push(`<polygon points="${pA[0]},${pA[1]} ${pB[0]},${pB[1]} ${pB2[0]},${pB2[1]}" fill="#09090b" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.55" stroke-opacity="0.65" />`);
-                } else if (rIdx === 2 && i === 3) {
-                  const chipTri = gasInsetPolygon([{ x: pA[0], y: pA[1] }, { x: pB[0], y: pB[1] }, { x: pB2[0], y: pB2[1] }], 0.5);
-                  darkChippedVoids.push(`<polygon points="${gasPtsToStr(chipTri)}" fill="#09090b" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.5" stroke-opacity="0.55" />`);
+            if (isDanger) {
+              // 위험(3단계): 기존 구멍 개수는 최대한 살리고, 실제로 변이 닿을 만큼 가까운 몇 개만 제외
+              if (rIdx >= 2 && rIdx <= 11 && cellRoll > 0.45) {
+                const chipPts = hasDiagSplit
+                  ? (splitRoll > 0.5
+                      ? [{ x: pA[0], y: pA[1] }, { x: pB[0], y: pB[1] }, { x: pB2[0], y: pB2[1] }]
+                      : [{ x: pA[0], y: pA[1] }, { x: pB2[0], y: pB2[1] }, { x: pA2[0], y: pA2[1] }])
+                  : [{ x: pA[0], y: pA[1] }, { x: pB[0], y: pB[1] }, { x: pB2[0], y: pB2[1] }, { x: pA2[0], y: pA2[1] }];
+                const insetChip = gasInsetPolygon(chipPts, 0.85);
+                const center = gasPolyCentroid(insetChip);
+                const maxR = Math.max(...insetChip.map(pt => Math.hypot(pt.x - center.x, pt.y - center.y)));
+                const isTooClose = placedVoidCenters.some(
+                  prev => Math.hypot(prev.x - center.x, prev.y - center.y) < (prev.r + maxR) * 0.72
+                );
+                if (!isTooClose) {
+                  placedVoidCenters.push({ x: center.x, y: center.y, r: maxR });
+                  darkChippedVoids.push(`<polygon points="${gasPtsToStr(insetChip)}" fill="#09090b" fill-opacity="0.90" stroke="#ffffff" stroke-width="0.45" stroke-opacity="0.30" />`);
+                }
+              }
+            } else {
+              // 주의(2단계): 기존 오른쪽 아래 구멍 + 왼쪽 위 구멍 1개 + 왼쪽 아래 구멍 1개 추가
+              const polyCenter = gasPolyCentroid([
+                { x: pA[0], y: pA[1] }, { x: pB[0], y: pB[1] }, { x: pB2[0], y: pB2[1] }, { x: pA2[0], y: pA2[1] }
+              ]);
+              const isExistingBottomRight = rIdx >= 1 && rIdx <= 3 && ((rIdx === 2 && i === 3) || (rIdx === 1 && i === 8) || (rIdx === 3 && i === 11));
+              const isLeftHole = !cautionLeftHolePlaced && drawRingLine && rIdx >= 1 && rIdx <= 3 &&
+                polyCenter.x >= 58 && polyCenter.x <= cx - 18 &&
+                polyCenter.y >= 20 && polyCenter.y <= 94;
+              const isBottomLeftHole = !cautionBottomLeftHolePlaced && rIdx === 3 &&
+                polyCenter.x >= 20 && polyCenter.x <= 85 &&
+                polyCenter.y >= 82 && polyCenter.y <= 135 &&
+                !placedVoidCenters.some(v => Math.hypot(v.x - polyCenter.x, v.y - polyCenter.y) < 22);
+              if (isExistingBottomRight || isLeftHole || isBottomLeftHole) {
+                if (isLeftHole) cautionLeftHolePlaced = true;
+                if (isBottomLeftHole) cautionBottomLeftHolePlaced = true;
+                const chipPts = [
+                  { x: pA[0], y: pA[1] },
+                  { x: pB[0], y: pB[1] },
+                  { x: pB2[0], y: pB2[1] },
+                  { x: pA2[0], y: pA2[1] }
+                ];
+                const insetChip = gasInsetPolygon(chipPts, 0.75);
+                const center = gasPolyCentroid(insetChip);
+                placedVoidCenters.push({ x: center.x, y: center.y, r: 12 });
+                darkChippedVoids.push(`<polygon points="${gasPtsToStr(insetChip)}" fill="#09090b" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.45" stroke-opacity="0.28" />`);
+                if (isLeftHole || isBottomLeftHole) {
+                  pushRingLineOnce(seg);
+                  if (nextSeg) {
+                    pushRingLineOnce(nextSeg);
+                  } else {
+                    glassBevelLines.push(`<polyline points="${+(pA2[0] + 0.75).toFixed(2)},${+(pA2[1] + 0.65).toFixed(2)} ${+(pB2[0] + 0.75).toFixed(2)},${+(pB2[1] + 0.65).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="1.05" stroke-opacity="0.36" stroke-linecap="round" />`);
+                    darkLines.push(`<polyline points="${pA2[0]},${pA2[1]} ${pB2[0]},${pB2[1]}" fill="none" stroke="#09090b" stroke-width="0.92" stroke-opacity="0.78" stroke-linecap="round" />`);
+                  }
                 }
               }
             }
           }
         }
+      }
+
+      // 주의(2단계) 왼쪽 영역 후보 중 검은 구멍과 겹치지 않고 변(면)이 닿지 않는 2개 조각을 확정 배치
+      if (!isDanger && cautionLeftCandidates.length > 0) {
+        const isAdjacentOrNearEdge = (ptsA, ptsB) => {
+          let closeVertices = 0;
+          for (const a of ptsA) {
+            for (const b of ptsB) {
+              // 고리 간 stepJitter로 미세하게 어긋나 나란히 붙은 변까지 확실히 차단 (10px 기준)
+              if (Math.hypot(a.x - b.x, a.y - b.y) < 10) {
+                closeVertices++;
+              }
+            }
+          }
+          // 꼭짓점 1개만 스치는 것은 허용하고, 2개 이상 근접(=변이 나란히 붙음)하면 차단
+          return closeVertices >= 2;
+        };
+
+        const validLeft = cautionLeftCandidates.filter(cand =>
+          !placedVoidCenters.some(v => Math.hypot(v.x - cand.x, v.y - cand.y) < 16)
+        );
+
+        const pickedLeft = [];
+        if (validLeft.length === 1) {
+          pickedLeft.push(validLeft[0]);
+        } else if (validLeft.length >= 2) {
+          // 변이 붙지 않은 후보 쌍 중 중심 거리가 가장 멀리 떨어진 한 쌍 선택
+          let bestPair = null;
+          let maxDist = -1;
+          for (let a = 0; a < validLeft.length; a++) {
+            for (let b = a + 1; b < validLeft.length; b++) {
+              if (isAdjacentOrNearEdge(validLeft[a].pts, validLeft[b].pts)) continue;
+              const dist = Math.hypot(validLeft[a].x - validLeft[b].x, validLeft[a].y - validLeft[b].y);
+              if (dist > maxDist) {
+                maxDist = dist;
+                bestPair = [validLeft[a], validLeft[b]];
+              }
+            }
+          }
+          if (bestPair) {
+            pickedLeft.push(bestPair[0], bestPair[1]);
+          } else {
+            pickedLeft.push(validLeft[0]);
+          }
+        }
+
+        pickedLeft.forEach(item => {
+          glassFacetPolys.push(`<polygon points="${item.polyPts}" fill="#ffffff" fill-opacity="0.56" stroke="#ffffff" stroke-width="0.7" stroke-opacity="0.64" />`);
+          // 안쪽·바깥쪽 경계선을 실제 고리 좌표와 공유해 중복(이중선) 없이 깔끔하게 1줄로 마감
+          pushRingLineOnce(item.seg);
+          if (item.nextSeg) {
+            pushRingLineOnce(item.nextSeg);
+          } else {
+            glassBevelLines.push(`<polyline points="${+(item.pA2[0] + 0.75).toFixed(2)},${+(item.pA2[1] + 0.65).toFixed(2)} ${+(item.pB2[0] + 0.75).toFixed(2)},${+(item.pB2[1] + 0.65).toFixed(2)}" fill="none" stroke="#ffffff" stroke-width="1.05" stroke-opacity="0.36" stroke-linecap="round" />`);
+            darkLines.push(`<polyline points="${item.pA2[0]},${item.pA2[1]} ${item.pB2[0]},${item.pB2[1]}" fill="none" stroke="#09090b" stroke-width="0.92" stroke-opacity="0.78" stroke-linecap="round" />`);
+          }
+        });
       }
 
       let centerCoreSvg = "";
@@ -3475,9 +3643,11 @@
 
       const holeScale = isDanger ? 1.0 : 0.5;
       const centerHolePts = [];
-      for (let k = 0; k < 8; k++) {
-        const ang = (k / 8) * Math.PI * 2;
-        const rad = (2.8 + gasHashRand(k, 23, 11) * 1.9) * holeScale;
+      const holeVertices = 5;
+      for (let k = 0; k < holeVertices; k++) {
+        const ang = (k / holeVertices) * Math.PI * 2 + (gasHashRand(k, 17, 5) - 0.5) * 0.45;
+        const baseRad = 2.6 + gasHashRand(k, 23, 11) * 3.1;
+        const rad = baseRad * holeScale;
         centerHolePts.push(`${(cx + Math.cos(ang) * rad).toFixed(2)},${(cy + Math.sin(ang) * rad).toFixed(2)}`);
       }
 
@@ -3489,7 +3659,7 @@
           ${darkChippedVoids.join("")}
           ${isDanger ? `<circle cx="${cx}" cy="${cy}" r="15" fill="url(#${uid}ImpactGlow)" />` : ""}
           ${centerCoreSvg}
-          <polygon points="${centerHolePts.join(" ")}" fill="#09090b" fill-opacity="0.92" stroke="#ffffff" stroke-width="0.85" stroke-opacity="0.88" />
+          <polygon points="${centerHolePts.join(" ")}" fill="#09090b" fill-opacity="0.92" stroke="#ffffff" stroke-width="0.55" stroke-opacity="0.36" />
         </g>
       `;
     }
