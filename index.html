@@ -2672,6 +2672,7 @@
     // 사용자 위치 공유 및 GPS 거리 데이터 사용 여부 (/locationShare/gpson)
     let gpsDataUseEnabled = false;
     let gpsDataUseSaving = false;
+    let gpsDataUseHoldUntil = 0;
 
     // 위치 공유 설정
     const SHARE_TIME = 30000;
@@ -4712,7 +4713,8 @@
           );
         }
 
-        if (!gpsDataUseSaving) {
+        // 저장 중이거나 방금 토글한 직후(3.5초)에는 직전 폴링의 낡은 값으로 덮어쓰지 않음
+        if (!gpsDataUseSaving && Date.now() >= gpsDataUseHoldUntil) {
           updateGpsDataUseDisplay(
             data && data.locationShare ? data.locationShare.gpson : false
           );
@@ -4822,6 +4824,7 @@
       const prevEnabled = gpsDataUseEnabled;
       gpsDataUseEnabled = !gpsDataUseEnabled;
       gpsDataUseSaving = true;
+      gpsDataUseHoldUntil = Date.now() + 3500;
       updateGpsDataUseDisplay();
 
       try {
@@ -4839,8 +4842,10 @@
         if (!response.ok) {
           throw new Error("Firebase gpson 저장 실패: " + response.status);
         }
+        gpsDataUseHoldUntil = Date.now() + 2000;
       } catch (error) {
         gpsDataUseEnabled = prevEnabled;
+        gpsDataUseHoldUntil = 0;
         console.error("GPS 사용 설정 저장 실패:", error);
       } finally {
         gpsDataUseSaving = false;
@@ -5284,12 +5289,22 @@
     // 초기 실행
     // =========================================================
     window.addEventListener("DOMContentLoaded", function() {
-      document.getElementById("houseButton").disabled = false;
-      document.getElementById("shareToggleButton").textContent = "위치 공유 시작";
-      document.getElementById("shareNotice").hidden = true;
-      document.getElementById("mapContainer").hidden = true;
-      document.getElementById("mapToggleButton").textContent = "▼ 지도 보기";
-      document.getElementById("clearHouseButton").disabled = true;
+      const houseBtn = document.getElementById("houseButton");
+      const shareBtn = document.getElementById("shareToggleButton");
+      const shareNotice = document.getElementById("shareNotice");
+      const mapContainer = document.getElementById("mapContainer");
+      const mapToggleBtn = document.getElementById("mapToggleButton");
+      const clearHouseBtn = document.getElementById("clearHouseButton");
+
+      if (houseBtn) houseBtn.disabled = false;
+      if (shareBtn) shareBtn.textContent = "위치 공유 시작";
+      if (shareNotice) shareNotice.hidden = true;
+      if (mapContainer) mapContainer.hidden = true;
+      if (mapToggleBtn) mapToggleBtn.textContent = "▼ 지도 보기";
+      if (clearHouseBtn) clearHouseBtn.disabled = true;
+
+      // Part 1의 HTML 컨테이너가 없는 단독 미리보기 상태에서는 아래 초기화를 건너뜁니다.
+      if (!document.getElementById("tempCard")) return;
 
       initializeMap();
       updateLocationCardBackground(false);
