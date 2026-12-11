@@ -4715,9 +4715,11 @@
 
         // 저장 중이거나 방금 토글한 직후(3.5초)에는 직전 폴링의 낡은 값으로 덮어쓰지 않음
         if (!gpsDataUseSaving && Date.now() >= gpsDataUseHoldUntil) {
-          updateGpsDataUseDisplay(
-            data && data.locationShare ? data.locationShare.gpson : false
-          );
+          const remoteGpsOn =
+            data && data.locationShare && typeof data.locationShare.gpson === "boolean"
+              ? data.locationShare.gpson
+              : false;
+          updateGpsDataUseDisplay(remoteGpsOn);
         }
 
         // 이전 버전의 autoControl/master 항목이 남아 있으면 정리
@@ -4822,30 +4824,33 @@
       if (gpsDataUseSaving) return;
 
       const prevEnabled = gpsDataUseEnabled;
-      gpsDataUseEnabled = !gpsDataUseEnabled;
+      const targetState = !prevEnabled;
+      gpsDataUseEnabled = targetState;
       gpsDataUseSaving = true;
-      gpsDataUseHoldUntil = Date.now() + 3500;
+      gpsDataUseHoldUntil = Date.now() + 5000;
       updateGpsDataUseDisplay();
 
       try {
         // OFF로 전환 시 위치 공유가 활성화되어 있다면 함께 종료
-        if (!gpsDataUseEnabled && isSharing) {
+        if (!targetState && isSharing) {
           await stopLocationShare();
         }
 
-        const response = await fetch(GPS_ON_URL, {
-          method: "PUT",
+        const response = await fetch(LOCATION_URL, {
+          method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(gpsDataUseEnabled)
+          body: JSON.stringify({ gpson: targetState })
         });
 
         if (!response.ok) {
-          throw new Error("Firebase gpson 저장 실패: " + response.status);
+          throw new Error("Firebase gpson 저장 실패 (" + response.status + ")");
         }
-        gpsDataUseHoldUntil = Date.now() + 2000;
+        gpsDataUseHoldUntil = Date.now() + 3500;
       } catch (error) {
         gpsDataUseEnabled = prevEnabled;
         gpsDataUseHoldUntil = 0;
+        const statusEl = document.getElementById("firebaseStatus");
+        if (statusEl) statusEl.textContent = error.message;
         console.error("GPS 사용 설정 저장 실패:", error);
       } finally {
         gpsDataUseSaving = false;
