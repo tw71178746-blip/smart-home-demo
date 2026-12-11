@@ -2041,7 +2041,26 @@
     }
 
     .location-card h2 {
+      margin: 0;
       color: #0f172a;
+    }
+
+    .location-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-right: 98px;
+      min-height: 36px;
+    }
+
+    .location-card.is-collapsed .location-header-row {
+      margin-bottom: 0;
+    }
+
+    .location-collapsible[hidden] {
+      display: none;
     }
 
     .location-card .value {
@@ -2284,6 +2303,10 @@
         height: 66px;
         top: 10px;
         right: 10px;
+      }
+
+      .location-header-row {
+        padding-right: 76px;
       }
     }
   </style>
@@ -2529,48 +2552,57 @@
     <!-- 사용자 위치 공유 섹션 -->
     <div class="section card location-card" id="locationCard">
       <span class="location-bg-layer" id="locationBgLayer" aria-hidden="true"></span>
-      <h2>사용자 위치 공유</h2>
 
-      <p class="notice" id="locationStatus">
-        현재 위치 공유를 시작할 수 있습니다.
-      </p>
-
-      <button id="shareToggleButton" onclick="toggleLocationShare()">
-        위치 공유 시작
-      </button>
-
-      <div class="notice" id="shareNotice" hidden></div>
-      <div id="mapArea">
-        <p>위도: <span id="latitude">--</span></p>
-        <p>경도: <span id="longitude">--</span></p>
-
-        <div class="notice" id="houseInstruction">
-          집 위치는 위치 공유 여부와 관계없이 등록·변경할 수 있으며, 등록된 집 위치는 항상 지도에 표시됩니다.
+      <div class="location-header-row">
+        <h2>사용자 위치 공유</h2>
+        <div class="auto-switch-wrap">
+          <span id="gpsUseModeLabel" class="auto-mode-label mode-manual">OFF</span>
+          <button type="button" class="auto-toggle is-off" id="gpsUseToggleButton" aria-label="사용자 위치 공유 및 GPS 거리 사용 ON/OFF" aria-pressed="false" onclick="toggleGpsDataUse()" disabled></button>
         </div>
+      </div>
 
-        <button id="houseButton" onclick="handleHouseButton()" disabled>
-          집 위치 등록
-        </button>
-        <button type="button" id="clearHouseButton" class="stop" onclick="confirmDeleteHouseLocation()" disabled>
-          등록 위치 삭제
-        </button>
-
-        <p class="value">
-          집과의 거리:
-          <span id="distanceFromHome">--</span>
-          <span class="unit">km</span>
+      <div class="location-collapsible" id="locationCollapsibleBody">
+        <p class="notice" id="locationStatus">
+          현재 위치 공유를 시작할 수 있습니다.
         </p>
 
-        <p class="notice" id="houseStatus">
-          등록된 집 위치가 없습니다.
-        </p>
+        <button id="shareToggleButton" onclick="toggleLocationShare()">
+          위치 공유 시작
+        </button>
 
-        <button type="button" id="mapToggleButton" onclick="toggleMap()">▼ 지도 보기</button>
-        <div class="notice" id="shareInstruction">
-          현재 위치는 위치 공유를 시작한 경우에만 표시됩니다.
-        </div>
-        <div id="mapContainer" hidden>
-          <div id="map"></div>
+        <div class="notice" id="shareNotice" hidden></div>
+        <div id="mapArea">
+          <p>위도: <span id="latitude">--</span></p>
+          <p>경도: <span id="longitude">--</span></p>
+
+          <div class="notice" id="houseInstruction">
+            집 위치는 위치 공유 여부와 관계없이 등록·변경할 수 있으며, 등록된 집 위치는 항상 지도에 표시됩니다.
+          </div>
+
+          <button id="houseButton" onclick="handleHouseButton()" disabled>
+            집 위치 등록
+          </button>
+          <button type="button" id="clearHouseButton" class="stop" onclick="confirmDeleteHouseLocation()" disabled>
+            등록 위치 삭제
+          </button>
+
+          <p class="value">
+            집과의 거리:
+            <span id="distanceFromHome">--</span>
+            <span class="unit">km</span>
+          </p>
+
+          <p class="notice" id="houseStatus">
+            등록된 집 위치가 없습니다.
+          </p>
+
+          <button type="button" id="mapToggleButton" onclick="toggleMap()">▼ 지도 보기</button>
+          <div class="notice" id="shareInstruction">
+            현재 위치는 위치 공유를 시작한 경우에만 표시됩니다.
+          </div>
+          <div id="mapContainer" hidden>
+            <div id="map"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -2593,7 +2625,6 @@
 
   <!-- Leaflet 지도 라이브러리 -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
   <script>
     // =========================================================
     // Firebase 주소 및 전역 상태
@@ -2602,6 +2633,7 @@
       "https://smart-home-demo-52a8a-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     const LOCATION_URL = FIREBASE_URL + "/locationShare.json";
+    const GPS_ON_URL = FIREBASE_URL + "/locationShare/gpson.json";
     const DEVICE_COMMAND_URL = FIREBASE_URL + "/deviceCommands";
     const HOUSE_URL = FIREBASE_URL + "/houseLocation.json";
 
@@ -2636,6 +2668,10 @@
     let autoControlInitialized = false;
     let legacyMasterCleanupDone = false;
     let autoControlSaving = false;
+
+    // 사용자 위치 공유 및 GPS 거리 데이터 사용 여부 (/locationShare/gpson)
+    let gpsDataUseEnabled = false;
+    let gpsDataUseSaving = false;
 
     // 위치 공유 설정
     const SHARE_TIME = 30000;
@@ -4676,6 +4712,12 @@
           );
         }
 
+        if (!gpsDataUseSaving) {
+          updateGpsDataUseDisplay(
+            data && data.locationShare ? data.locationShare.gpson : false
+          );
+        }
+
         // 이전 버전의 autoControl/master 항목이 남아 있으면 정리
         if (!legacyMasterCleanupDone && data && data.autoControl &&
             Object.prototype.hasOwnProperty.call(data.autoControl, "master")) {
@@ -4731,6 +4773,78 @@
         document.getElementById("firebaseStatus").textContent =
           "Firebase 연결 실패: " + error.message;
         console.error(error);
+      }
+    }
+
+    // =========================================================
+    // 사용자 위치 공유 ON/OFF 토글 (/locationShare/gpson) & 카드 접힘 제어
+    // =========================================================
+    function updateGpsDataUseDisplay(gpsonValue) {
+      if (gpsonValue !== undefined) {
+        gpsDataUseEnabled = parseDeviceBoolean(gpsonValue) === true;
+      }
+
+      const card = document.getElementById("locationCard");
+      const button = document.getElementById("gpsUseToggleButton");
+      const modeLabel = document.getElementById("gpsUseModeLabel");
+      const collapsibleBody = document.getElementById("locationCollapsibleBody");
+
+      if (button) {
+        button.classList.toggle("is-on", gpsDataUseEnabled);
+        button.classList.toggle("is-off", !gpsDataUseEnabled);
+        button.setAttribute("aria-pressed", String(gpsDataUseEnabled));
+        button.disabled = gpsDataUseSaving;
+      }
+
+      if (modeLabel) {
+        modeLabel.textContent = gpsDataUseEnabled ? "ON" : "OFF";
+        modeLabel.classList.toggle("mode-auto", gpsDataUseEnabled);
+        modeLabel.classList.toggle("mode-manual", !gpsDataUseEnabled);
+      }
+
+      if (collapsibleBody) {
+        collapsibleBody.hidden = !gpsDataUseEnabled;
+      }
+
+      if (card) {
+        card.classList.toggle("is-collapsed", !gpsDataUseEnabled);
+      }
+
+      // ON으로 펼쳐졌을 때 지도가 열려 있다면 크기 재계산
+      if (gpsDataUseEnabled && map && !document.getElementById("mapContainer").hidden) {
+        setTimeout(() => map.invalidateSize(), 120);
+      }
+    }
+
+    async function toggleGpsDataUse() {
+      if (gpsDataUseSaving) return;
+
+      const prevEnabled = gpsDataUseEnabled;
+      gpsDataUseEnabled = !gpsDataUseEnabled;
+      gpsDataUseSaving = true;
+      updateGpsDataUseDisplay();
+
+      try {
+        // OFF로 전환 시 위치 공유가 활성화되어 있다면 함께 종료
+        if (!gpsDataUseEnabled && isSharing) {
+          await stopLocationShare();
+        }
+
+        const response = await fetch(GPS_ON_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(gpsDataUseEnabled)
+        });
+
+        if (!response.ok) {
+          throw new Error("Firebase gpson 저장 실패: " + response.status);
+        }
+      } catch (error) {
+        gpsDataUseEnabled = prevEnabled;
+        console.error("GPS 사용 설정 저장 실패:", error);
+      } finally {
+        gpsDataUseSaving = false;
+        updateGpsDataUseDisplay();
       }
     }
 
@@ -4870,6 +4984,9 @@
         return false;
       }
 
+      const currentGpsOn =
+        data && typeof data.gpson === "boolean" ? data.gpson : gpsDataUseEnabled;
+
       const updateResponse = await fetch(LOCATION_URL, {
         method: "PUT",
         headers: {
@@ -4881,6 +4998,7 @@
           owner: locationUserId,
           latitude: null,
           longitude: null,
+          gpson: currentGpsOn,
           lastUpdate: now,
           expiresAt: now + SHARE_TIME
         })
@@ -5132,6 +5250,9 @@
           const data = await response.json();
 
           if (data && data.owner === locationUserId && etag) {
+            const currentGpsOn =
+              typeof data.gpson === "boolean" ? data.gpson : gpsDataUseEnabled;
+
             await fetch(LOCATION_URL, {
               method: "PUT",
               headers: {
@@ -5143,6 +5264,7 @@
                 owner: null,
                 latitude: null,
                 longitude: null,
+                gpson: currentGpsOn,
                 lastUpdate: Date.now(),
                 expiresAt: 0
               })
@@ -5171,6 +5293,7 @@
 
       initializeMap();
       updateLocationCardBackground(false);
+      updateGpsDataUseDisplay();
       updateAutoControlDisplay();
       updateWindowGroupSummary();
       loadHouseLocation();
@@ -5192,4 +5315,3 @@
   </script>
 </body>
 </html>
-
